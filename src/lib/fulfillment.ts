@@ -35,10 +35,10 @@ async function recordOrder(input: {
     await db.$transaction(async (tx) => {
       const shortages: string[] = [];
       const need = new Map<number, number>();
-      for (const l of priced.lines) for (const c of l.consumes) need.set(c.productId, (need.get(c.productId) ?? 0) + c.units * l.quantity);
-      for (const [productId, units] of need) {
-        const res = await tx.product.updateMany({ where: { id: productId, stock: { gte: units } }, data: { stock: { decrement: units } } });
-        if (res.count === 0) shortages.push(`product #${productId} short by up to ${units}`);
+      for (const l of priced.lines) for (const c of l.consumes) need.set(c.variantId, (need.get(c.variantId) ?? 0) + c.units * l.quantity);
+      for (const [variantId, units] of need) {
+        const res = await tx.variant.updateMany({ where: { id: variantId, stock: { gte: units } }, data: { stock: { decrement: units } } });
+        if (res.count === 0) shortages.push(`size #${variantId} short by up to ${units}`);
       }
 
       await tx.order.create({
@@ -61,6 +61,7 @@ async function recordOrder(input: {
           items: {
             create: priced.lines.map((l) => ({
               productId: l.productId ?? null,
+              variantId: l.variantId ?? null,
               name: l.name,
               quantity: l.quantity,
               unitCents: input.isSubscription ? Math.round((l.unitCents * (100 - store.subscribeDiscountPercent)) / 100) : l.unitCents,

@@ -1,23 +1,45 @@
-// Store-wide settings. Change prices and thresholds here.
+// Store-wide settings. Change prices and thresholds here; per-size prices live in the admin.
 export const store = {
-  name: "Rosegold Labs",
-  tagline: "Small-batch bar soap, cured slow.",
-  supportEmail: "hello@rosegoldlabs.com",
+  name: "Rose Gold Labs",
+  tagline: "Solid lotion bars for skin & nails, handcrafted in Texas.",
+  location: "Conroe, TX",
+  supportEmail: "rgllotionbars@gmail.com",
   currency: "usd",
   freeShippingThresholdCents: 7000,
   standardShippingCents: 695,
   expressShippingCents: 1495,
   subscribeDiscountPercent: 10,
   bundle: {
-    size: 6,
-    priceCents: 4500, // 6 bars for $45 ($7.50/bar)
-    name: "Starter Bundle",
+    size: 3,
+    priceCents: 4000, // three 2 oz bars for $40 (vs $45)
+    name: "Try 3 Set",
   },
+  // "Where to buy". Only entries with confirmed: true are shown.
+  // Names come from the consultation transcript; confirm spelling and city with the owner.
+  stockists: [
+    { name: "Lush Flowers", city: "Clear Lake, TX", url: "", confirmed: true },
+    { name: "Bean Els (name unclear in transcript)", city: "Conroe, TX", url: "", confirmed: false },
+  ],
   subscriptionIntervals: [
     { months: 1, label: "Every month" },
     { months: 2, label: "Every 2 months" },
     { months: 3, label: "Every 3 months" },
   ],
+  // Shown on the wholesale page. From the brand's wholesale order form and spa price sheet.
+  wholesale: {
+    base: [
+      { size: "2 oz", priceCents: 800 },
+      { size: "4 oz", priceCents: 1300 },
+    ],
+    privateLabelTiers: [
+      { qty: 50, twoOz: 900, fourOz: 1400 },
+      { qty: 100, twoOz: 800, fourOz: 1300 },
+      { qty: 200, twoOz: 700, fourOz: 1200 },
+    ],
+    privateLabelUpchargeCents: 200,
+    privateLabelMinimum: 12,
+    productionWeeks: 4,
+  },
 } as const;
 
 export function formatMoney(cents: number) {

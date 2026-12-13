@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useCart } from "@/components/providers";
 import { submitReview } from "./actions";
+import { formatMoney } from "@/lib/config";
 
 export function TrackView({ id }: { id: number }) {
   const { markViewed } = useCart();
@@ -10,18 +11,50 @@ export function TrackView({ id }: { id: number }) {
   return null;
 }
 
-export function AddToCart({ id, stock }: { id: number; stock: number }) {
-  const { addProduct } = useCart();
+type V = { id: number; label: string; priceCents: number; stock: number };
+
+export function AddToCart({ variants }: { variants: V[] }) {
+  const { addItem } = useCart();
   const [qty, setQty] = useState(1);
-  if (stock <= 0) return <button disabled className="btn-primary w-full py-4">Sold out</button>;
+  const [id, setId] = useState((variants.find((v) => v.stock > 0) ?? variants[0]).id);
+  const v = variants.find((x) => x.id === id) ?? variants[0];
   return (
-    <div className="flex gap-3">
-      <div className="flex items-center rounded-full border border-ink/20">
-        <button className="px-4 py-3" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease">−</button>
-        <span className="w-8 text-center">{qty}</span>
-        <button className="px-4 py-3" onClick={() => setQty(Math.min(stock, qty + 1))} aria-label="Increase">+</button>
-      </div>
-      <button onClick={() => addProduct(id, qty)} className="btn-primary flex-1 py-4">Add to cart</button>
+    <div>
+      {variants.length > 1 && (
+        <div className="mb-4">
+          <p className="label">Size</p>
+          <div className="flex gap-3" role="radiogroup" aria-label="Size">
+            {variants.map((x) => (
+              <button
+                key={x.id}
+                role="radio"
+                aria-checked={x.id === id}
+                onClick={() => {
+                  setId(x.id);
+                  setQty(1);
+                }}
+                className={`flex-1 rounded-2xl border px-4 py-3 text-left transition ${x.id === id ? "border-ink bg-white ring-2 ring-ink" : "border-ink/15 hover:border-ink/40"} ${x.stock <= 0 ? "opacity-50" : ""}`}
+              >
+                <span className="block font-semibold">{x.label}</span>
+                <span className="text-sm text-muted">{x.stock <= 0 ? "Sold out" : formatMoney(x.priceCents)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {v.stock <= 0 ? (
+        <button disabled className="btn-primary w-full py-4">Sold out</button>
+      ) : (
+        <div className="flex gap-3">
+          <div className="flex items-center rounded-full border border-ink/20">
+            <button className="px-4 py-3" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease">−</button>
+            <span className="w-8 text-center">{qty}</span>
+            <button className="px-4 py-3" onClick={() => setQty(Math.min(v.stock, qty + 1))} aria-label="Increase">+</button>
+          </div>
+          <button onClick={() => addItem(v.id, qty)} className="btn-primary flex-1 py-4">Add to cart · {formatMoney(v.priceCents * qty)}</button>
+        </div>
+      )}
+      {v.stock > 0 && v.stock <= 5 && <p className="mt-3 text-sm text-rose-deep">Only {v.stock} left in this size.</p>}
     </div>
   );
 }

@@ -3,24 +3,29 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { CartLine } from "@/lib/cart-types";
 
+export type CatalogVariant = { id: number; label: string; priceCents: number; stock: number; bundleEligible: boolean };
+
 export type CatalogProduct = {
   id: number;
   slug: string;
   name: string;
+  category: string;
   tagline: string;
-  priceCents: number;
-  stock: number;
   color: string;
   imageUrl: string | null;
+  variants: CatalogVariant[];
   rating: number | null;
   reviewCount: number;
 };
 
+export type VariantRef = { product: CatalogProduct; variant: CatalogVariant };
+
 type Ctx = {
   catalog: CatalogProduct[];
   byId: Map<number, CatalogProduct>;
+  variantById: Map<number, VariantRef>;
   lines: CartLine[];
-  addProduct: (productId: number, qty?: number) => void;
+  addItem: (variantId: number, qty?: number) => void;
   addBundle: (picks: number[]) => void;
   setQuantity: (key: string, qty: number) => void;
   remove: (key: string) => void;
@@ -32,7 +37,7 @@ type Ctx = {
 };
 
 const CartContext = createContext<Ctx | null>(null);
-const CART_KEY = "rgl_cart_v1";
+const CART_KEY = "rgl_cart_v2";
 const RECENT_KEY = "rgl_recent_v1";
 
 function load<T>(key: string, fallback: T): T {
@@ -62,12 +67,16 @@ export function Providers({ catalog, children }: { catalog: CatalogProduct[]; ch
   }, [lines, loaded]);
 
   const byId = useMemo(() => new Map(catalog.map((p) => [p.id, p])), [catalog]);
+  const variantById = useMemo(
+    () => new Map(catalog.flatMap((product) => product.variants.map((variant) => [variant.id, { product, variant }] as const))),
+    [catalog],
+  );
 
-  const addProduct = useCallback((productId: number, qty = 1) => {
+  const addItem = useCallback((variantId: number, qty = 1) => {
     setLines((ls) => {
-      const existing = ls.find((l) => l.type === "product" && l.productId === productId);
+      const existing = ls.find((l) => l.type === "item" && l.variantId === variantId);
       if (existing) return ls.map((l) => (l === existing ? { ...l, quantity: Math.min(50, l.quantity + qty) } : l));
-      return [...ls, { type: "product", key: `p-${productId}`, productId, quantity: qty }];
+      return [...ls, { type: "item", key: `v-${variantId}`, variantId, quantity: qty }];
     });
     setOpen(true);
   }, []);
@@ -101,13 +110,13 @@ export function Providers({ catalog, children }: { catalog: CatalogProduct[]; ch
   // Drop lines whose products were removed from the catalog.
   const validLines = useMemo(
     () =>
-      lines.filter((l) => (l.type === "product" ? byId.has(l.productId) : l.picks.every((p) => byId.has(p)))),
-    [lines, byId],
+      lines.filter((l) => (l.type === "item" ? variantById.has(l.variantId) : l.picks.every((p) => variantById.has(p)))),
+    [lines, variantById],
   );
 
   return (
     <CartContext.Provider
-      value={{ catalog, byId, lines: validLines, addProduct, addBundle, setQuantity, remove, clear, open, setOpen, recentIds, markViewed }}
+      value={{ catalog, byId, variantById, lines: validLines, addItem, addBundle, setQuantity, remove, clear, open, setOpen, recentIds, markViewed }}
     >
       {children}
     </CartContext.Provider>

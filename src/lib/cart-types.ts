@@ -3,15 +3,15 @@ import { store } from "./config";
 
 export const cartLineSchema = z.discriminatedUnion("type", [
   z.object({
-    type: z.literal("product"),
+    type: z.literal("item"),
     key: z.string(),
-    productId: z.number().int().positive(),
+    variantId: z.number().int().positive(),
     quantity: z.number().int().min(1).max(50),
   }),
   z.object({
     type: z.literal("bundle"),
     key: z.string(),
-    picks: z.array(z.number().int().positive()).length(store.bundle.size),
+    picks: z.array(z.number().int().positive()).length(store.bundle.size), // variant ids
     quantity: z.number().int().min(1).max(20),
   }),
 ]);

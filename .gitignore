@@ -44,3 +44,10 @@ next-env.d.ts
 prisma/*.db
 prisma/*.db-journal
 !.env.example
+
+# raw asset dumps / private files - never commit
+*.zip
+/assets-raw/
+Critical_Context.md
+consultation-brief.md
+rgl-consultation-transcript*

@@ -6,10 +6,11 @@ import { useCart } from "./providers";
 import { store } from "@/lib/config";
 
 const nav = [
-  { href: "/shop", label: "Shop soap" },
-  { href: "/bundle", label: "Build a bundle" },
+  { href: "/shop", label: "Shop" },
+  { href: "/bundle", label: "Try 3 Set" },
   { href: "/subscribe", label: "Subscribe & save" },
-  { href: "/about", label: "Our process" },
+  { href: "/wholesale", label: "Wholesale" },
+  { href: "/about", label: "Our story" },
 ];
 
 export function Header({ user }: { user: { name: string | null; isAdmin: boolean } | null }) {
@@ -20,15 +21,19 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
   return (
     <header className="sticky top-0 z-30 border-b border-ink/5 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <button className="md:hidden" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
+        <button className="lg:hidden" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
           <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d={menu ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
           </svg>
         </button>
-        <Link href="/" className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
-          <span className="rosegold-text">Rosegold</span> Labs
+        <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight sm:text-2xl">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG */}
+          <img src="/brand/rgl-badge-rosegold.svg" alt="" width={40} height={40} className="h-9 w-9 sm:h-10 sm:w-10" />
+          <span>
+            <span className="rosegold-text">Rose Gold</span> Labs
+          </span>
         </Link>
-        <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
+        <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="hover:text-rose-deep">
               {n.label}
@@ -57,7 +62,7 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
         </div>
       </div>
       {menu && (
-        <nav className="border-t border-ink/5 px-4 py-4 md:hidden" aria-label={`${store.name} menu`}>
+        <nav className="border-t border-ink/5 px-4 py-4 lg:hidden" aria-label={`${store.name} menu`}>
           {[...nav, { href: user ? "/account" : "/login", label: user ? "Account" : "Log in" }, ...(user?.isAdmin ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-2.5 font-display text-lg">
               {n.label}

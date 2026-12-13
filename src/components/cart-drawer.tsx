@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "./providers";
-import { SoapArt } from "./soap-art";
+import { ProductArt } from "./product-art";
 import { formatMoney, store } from "@/lib/config";
 
 export function CartDrawer({ signedIn }: { signedIn: boolean }) {
-  const { lines, byId, open, setOpen, setQuantity, remove } = useCart();
+  const { lines, variantById, open, setOpen, setQuantity, remove } = useCart();
   const [subscribe, setSubscribe] = useState(false);
   const [interval, setInterval] = useState<number>(1);
   const [busy, setBusy] = useState(false);
@@ -20,18 +20,19 @@ export function CartDrawer({ signedIn }: { signedIn: boolean }) {
   }, [setOpen]);
 
   const priced = lines.map((l) => {
-    if (l.type === "product") {
-      const p = byId.get(l.productId)!;
-      return { line: l, name: p.name, sub: p.tagline, unit: p.priceCents, color: p.color, imageUrl: p.imageUrl };
+    if (l.type === "item") {
+      const { product: p, variant: v } = variantById.get(l.variantId)!;
+      const sized = p.variants.length > 1;
+      return { line: l, name: p.name, sub: sized ? v.label : p.tagline, unit: v.priceCents, color: p.color, imageUrl: p.imageUrl };
     }
-    const names = l.picks.map((id) => byId.get(id)?.name ?? "?");
+    const first = variantById.get(l.picks[0]);
     return {
       line: l,
       name: store.bundle.name,
-      sub: names.join(", "),
+      sub: `2 oz · ${l.picks.map((id) => variantById.get(id)?.product.name ?? "?").join(", ")}`,
       unit: store.bundle.priceCents,
-      color: byId.get(l.picks[0])?.color ?? "#ecc7bd",
-      imageUrl: null,
+      color: first?.product.color ?? "#ecc7bd",
+      imageUrl: first?.product.imageUrl ?? null,
     };
   });
 
@@ -83,7 +84,7 @@ export function CartDrawer({ signedIn }: { signedIn: boolean }) {
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             <p className="text-muted">Your cart is empty.</p>
             <Link href="/shop" onClick={() => setOpen(false)} className="btn-primary">
-              Shop soap
+              Shop lotion bars
             </Link>
           </div>
         ) : (
@@ -105,7 +106,7 @@ export function CartDrawer({ signedIn }: { signedIn: boolean }) {
               {priced.map(({ line, name, sub, unit, color, imageUrl }) => (
                 <li key={line.key} className="flex gap-4 py-5">
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-                    <SoapArt color={color} name={name} imageUrl={imageUrl} />
+                    <ProductArt color={color} name={name} imageUrl={imageUrl} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-2">

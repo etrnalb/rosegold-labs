@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { SoapArt } from "@/components/soap-art";
+import { ProductArt } from "@/components/product-art";
 import { Stars } from "@/components/stars";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { formatMoney, store } from "@/lib/config";
@@ -12,7 +12,10 @@ import { AddToCart, ReviewForm, TrackView } from "./client";
 async function load(slug: string) {
   return db.product.findFirst({
     where: { slug, active: true },
-    include: { reviews: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } } },
+    include: {
+      variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+      reviews: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
+    },
   });
 }
 
@@ -27,46 +30,68 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   if (!product) notFound();
 
   const avg = product.reviews.length ? product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length : null;
-  const subPrice = Math.round((product.priceCents * (100 - store.subscribeDiscountPercent)) / 100);
+  if (!product.variants.length) notFound();
+  const minPrice = Math.min(...product.variants.map((v) => v.priceCents));
+  const subPrice = Math.round((minPrice * (100 - store.subscribeDiscountPercent)) / 100);
+  const isBar = product.category === "lotion-bar";
 
   return (
     <>
       <TrackView id={product.id} />
       <section className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 md:grid-cols-2">
         <div className="aspect-square overflow-hidden rounded-3xl bg-blush">
-          <SoapArt color={product.color} name={product.name} imageUrl={product.imageUrl} />
+          <ProductArt color={product.color} name={product.name} imageUrl={product.imageUrl} />
         </div>
         <div className="md:py-6">
-          <Link href="/shop" className="text-xs font-semibold tracking-[0.2em] text-rose-deep uppercase">← All soap</Link>
+          <Link href="/shop" className="text-xs font-semibold tracking-[0.2em] text-rose-deep uppercase">← Shop all</Link>
           <h1 className="mt-3 font-display text-5xl leading-tight">{product.name}</h1>
           {avg !== null && (
             <a href="#reviews" className="mt-3 flex items-center gap-2 text-sm text-muted">
               <Stars rating={avg} size={16} /> {avg.toFixed(1)} · {product.reviews.length} review{product.reviews.length === 1 ? "" : "s"}
             </a>
           )}
-          <p className="mt-5 text-2xl">{formatMoney(product.priceCents)}</p>
+          <p className="mt-5 text-2xl">
+            {product.variants.length > 1 ? "From " : ""}
+            {formatMoney(minPrice)}
+          </p>
           <p className="text-sm text-muted">
-            or {formatMoney(subPrice)} with Subscribe &amp; Save (choose at checkout)
+            or from {formatMoney(subPrice)} with Subscribe &amp; Save (choose in cart)
           </p>
           <p className="mt-6 text-lg">{product.tagline}</p>
           <p className="mt-3 leading-relaxed text-muted">{product.description}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {product.notes.split(",").map((n) => (
-              <span key={n} className="rounded-full bg-blush px-3 py-1 text-xs font-medium">{n.trim()}</span>
-            ))}
-          </div>
+          {product.notes && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {product.notes.split(",").map((n) => (
+                <span key={n} className="rounded-full bg-blush px-3 py-1 text-xs font-medium">{n.trim()}</span>
+              ))}
+            </div>
+          )}
           <div className="mt-8">
-            <AddToCart id={product.id} stock={product.stock} />
-            {product.stock > 0 && product.stock <= 5 && (
-              <p className="mt-3 text-sm text-rose-deep">Only {product.stock} left. This batch is almost gone.</p>
-            )}
+            <AddToCart variants={product.variants.map((v) => ({ id: v.id, label: v.label, priceCents: v.priceCents, stock: v.stock }))} />
           </div>
-          <div className="mt-8 rounded-2xl border border-ink/10 p-5 text-sm">
-            <p>
-              <strong>Save with a bundle:</strong> any {store.bundle.size} bars for {formatMoney(store.bundle.priceCents)}.{" "}
-              <Link href="/bundle" className="font-semibold text-rose-deep underline">Build one →</Link>
-            </p>
-            <p className="mt-2 text-muted">Free shipping over {formatMoney(store.freeShippingThresholdCents)}. 30-day happiness guarantee.</p>
+          <div className="mt-8 divide-y divide-ink/10 rounded-2xl border border-ink/10 text-sm">
+            {isBar && (
+              <details className="group p-5" open>
+                <summary className="cursor-pointer font-semibold">How to use</summary>
+                <p className="mt-2 text-muted">Warm the bar between your palms for a few seconds, then apply lavishly to hands, cuticles, elbows and feet. Store below about 80°F; like chocolate, it softens in heat.</p>
+              </details>
+            )}
+            {product.ingredients && (
+              <details className="p-5">
+                <summary className="cursor-pointer font-semibold">Ingredients</summary>
+                <p className="mt-2 text-muted">{product.ingredients}.</p>
+                {/almond/i.test(product.ingredients) && (
+                  <p className="mt-2 text-xs font-semibold text-rose-deep">Contains almond oil (tree nut). Check with your doctor if you have a nut allergy.</p>
+                )}
+              </details>
+            )}
+            {isBar && (
+              <div className="p-5">
+                <strong>Try a few scents:</strong> any {store.bundle.size} in 2 oz for {formatMoney(store.bundle.priceCents)}.{" "}
+                <Link href="/bundle" className="font-semibold text-rose-deep underline">Build a {store.bundle.name} →</Link>
+              </div>
+            )}
+            <p className="p-5 text-muted">Free shipping over {formatMoney(store.freeShippingThresholdCents)}. Handcrafted in {store.location}.</p>
           </div>
         </div>
       </section>
@@ -92,7 +117,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               <ReviewForm productId={product.id} />
             ) : (
               <div className="rounded-3xl border border-ink/10 bg-white/70 p-6 text-sm">
-                <p className="font-display text-xl">Tried this bar?</p>
+                <p className="font-display text-xl">Tried it?</p>
                 <p className="mt-2 text-muted">Log in to leave a review.</p>
                 <Link href={`/login?next=/products/${product.slug}`} className="btn-primary mt-4">Log in</Link>
               </div>

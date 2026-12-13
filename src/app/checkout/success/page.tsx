@@ -24,7 +24,7 @@ export default async function Success({ searchParams }: PageProps<"/checkout/suc
       <h1 className="mt-4 font-display text-3xl">Your order is confirmed.</h1>
       <p className="mt-4 text-muted">
         {email ? <>A receipt is on its way to <strong>{email}</strong>. </> : null}
-        We&apos;ll email tracking as soon as your soap ships.
+        We&apos;ll email tracking as soon as your order ships.
         {isSub && " Manage your subscription anytime from your account."}
       </p>
       <div className="mt-8 flex justify-center gap-3">

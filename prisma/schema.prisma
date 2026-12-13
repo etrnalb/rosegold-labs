@@ -25,19 +25,47 @@ model Product {
   id          Int         @id @default(autoincrement())
   slug        String      @unique
   name        String
+  category    String      @default("lotion-bar") // lotion-bar | lip-balm
   tagline     String
   description String
-  notes       String      // comma-separated scent notes
-  priceCents  Int
-  stock       Int         @default(0)
-  color       String      @default("#e8b4a8") // used for the generated bar artwork
+  notes       String      @default("") // comma-separated scent notes
+  ingredients String      @default("")
+  color       String      @default("#e8b4a8") // used for the generated tin artwork
   imageUrl    String?
   active      Boolean     @default(true)
   sortOrder   Int         @default(0)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+  variants    Variant[]
   reviews     Review[]
   orderItems  OrderItem[]
+}
+
+// A purchasable size of a product, e.g. "2 oz" or "4 oz". Price and stock live here.
+model Variant {
+  id             Int         @id @default(autoincrement())
+  productId      Int
+  label          String
+  priceCents     Int
+  stock          Int         @default(0)
+  bundleEligible Boolean     @default(false) // can be picked in the Try 3 bundle
+  sortOrder      Int         @default(0)
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems     OrderItem[]
+}
+
+model WholesaleInquiry {
+  id           Int      @id @default(autoincrement())
+  name         String
+  business     String
+  email        String
+  phone        String?
+  interest     String   // wholesale | private-label | both
+  quantity     String
+  scents       String?
+  message      String?
+  status       String   @default("new") // new | contacted | closed
+  createdAt    DateTime @default(now())
 }
 
 model Review {
@@ -80,10 +108,12 @@ model OrderItem {
   id         Int      @id @default(autoincrement())
   orderId    Int
   productId  Int?
+  variantId  Int?
   name       String
   quantity   Int
   unitCents  Int
   details    String?
   order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant    Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
 }

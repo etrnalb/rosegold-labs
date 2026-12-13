@@ -11,7 +11,7 @@ export default function Subscribe() {
       <h1 className="mt-2 font-display text-5xl">Never run out. Save {store.subscribeDiscountPercent}% every time.</h1>
       <div className="mt-12 grid gap-6 sm:grid-cols-3">
         {[
-          { t: "1. Fill your cart", b: "Add single bars or a 6-bar bundle, any mix you like." },
+          { t: "1. Fill your cart", b: "Add any scents and sizes, or a Try 3 Set." },
           { t: "2. Choose subscribe", b: "In the cart, pick Subscribe & Save and choose every 1, 2 or 3 months." },
           { t: "3. Relax", b: "We ship on schedule. Skip, change or cancel any time from your account." },
         ].map((s) => (

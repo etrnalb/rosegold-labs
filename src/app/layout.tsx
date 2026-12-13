@@ -13,8 +13,8 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["SOFT", "opsz"] });
 
 export const metadata: Metadata = {
-  title: { default: `${store.name}: small-batch bar soap`, template: `%s · ${store.name}` },
-  description: "Small-batch, cold-process bar soap made with real butters, clays and essential oils.",
+  title: { default: `${store.name}: solid lotion bars for skin & nails`, template: `%s · ${store.name}` },
+  description: "Handcrafted solid lotion bars and lip balms made in Conroe, Texas with shea butter, beeswax, jojoba and essential oils.",
 };
 
 export const dynamic = "force-dynamic";

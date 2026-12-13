@@ -5,7 +5,7 @@ import { deleteProduct } from "../../actions";
 
 export default async function EditProduct({ params }: PageProps<"/admin/products/[id]">) {
   const id = Number((await params).id);
-  const product = Number.isInteger(id) ? await db.product.findUnique({ where: { id } }) : null;
+  const product = Number.isInteger(id) ? await db.product.findUnique({ where: { id }, include: { variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] } } }) : null;
   if (!product) notFound();
   return (
     <>

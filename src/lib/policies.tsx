@@ -21,7 +21,7 @@ export const policies: Record<string, { title: string; body: React.ReactNode }> 
         <h2>Subscriptions</h2>
         <p>Subscriptions renew automatically at the interval you choose and are charged to your saved payment method until you cancel. See our Cancellation Policy for details.</p>
         <h2>Product use</h2>
-        <p>Our soaps are for external use only. Ingredients are listed on each product page. Patch-test on a small area if you have sensitive skin or allergies, and stop use if irritation occurs. Our products are not intended to diagnose, treat, cure or prevent any disease.</p>
+        <p>Our products are for external use only. Ingredients are listed on each product page. Some products contain sweet almond oil (a tree nut) and beeswax. Patch-test on a small area if you have sensitive skin or allergies, and stop use if irritation occurs. Our products are not intended to diagnose, treat, cure or prevent any disease.</p>
         <h2>Reviews</h2>
         <p>By posting a review you grant us a non-exclusive, royalty-free license to display it. We may remove reviews that are abusive, off-topic or misleading.</p>
         <h2>Intellectual property</h2>
@@ -74,7 +74,7 @@ export const policies: Record<string, { title: string; body: React.ReactNode }> 
       <>
         <p>We want you to love every bar. If something isn&apos;t right, we&apos;ll make it right.</p>
         <h2>30-day happiness guarantee</h2>
-        <p>If you&apos;re not happy with your purchase, contact us within 30 days of delivery for a refund or replacement. Because soap is a personal-care product, we can&apos;t resell opened items, so for most claims you don&apos;t need to send anything back.</p>
+        <p>If you&apos;re not happy with your purchase, contact us within 30 days of delivery for a refund or replacement. Because these are personal-care products, we can&apos;t resell opened items, so for most claims you don&apos;t need to send anything back.</p>
         <h2>Damaged or incorrect items</h2>
         <p>If your order arrives damaged or wrong, email <a href={`mailto:${email}`}>{email}</a> within 14 days of delivery with your order number and a photo. We&apos;ll send a replacement or refund at no cost to you.</p>
         <h2>How refunds work</h2>
@@ -99,6 +99,8 @@ export const policies: Record<string, { title: string; body: React.ReactNode }> 
         <p>Orders ship within 1 to 3 business days. You&apos;ll get a tracking email as soon as your order leaves us.</p>
         <h2>Sales tax</h2>
         <p>Sales tax is calculated at checkout based on your shipping address.</p>
+        <h2>Summer heat</h2>
+        <p>Lotion bars are made from butters and beeswax, so they can soften in hot weather, just like chocolate. If yours arrives soft, close the tin and put it in the fridge for about 15 minutes and it will firm right back up.</p>
         <h2>Lost packages</h2>
         <p>If tracking shows delivered but you can&apos;t find your package, contact us within 14 days and we&apos;ll help.</p>
       </>
