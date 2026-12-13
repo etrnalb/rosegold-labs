@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rose Gold Labs: wholesale sell sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --cream:#fbf6f1; --blush:#f4e1da; --rose:#b76e79; --deep:#8e4b55; --ink:#2a1f1d; --muted:#6e5d58; }
+  html, body { width: 8.5in; height: 11in; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--cream); font-size: 10pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 8.5in; height: 11in; padding: 0.5in 0.55in 0.45in; display: flex; flex-direction: column; gap: 0.2in; }
+  .serif { font-family: Fraunces, Georgia, serif; }
+  header { display: flex; align-items: center; gap: 14px; }
+  header img { width: 0.95in; height: 0.95in; }
+  .brand { font-family: Fraunces, Georgia, serif; font-size: 25pt; font-weight: 600; letter-spacing: -0.01em; }
+  .brand span { color: var(--rose); }
+  .kicker { font-size: 7.5pt; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--deep); }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 0.25in; align-items: center; }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 400; font-size: 25pt; line-height: 1.08; margin: 6px 0 10px; }
+  h1 em { font-style: normal; color: var(--rose); }
+  .lead { color: var(--muted); font-size: 10.5pt; }
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
+  .photos img.wide { grid-column: span 2; aspect-ratio: 2 / 1; }
+  .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .why div { background: #fff; border: 1px solid rgba(42,31,29,.1); border-radius: 12px; padding: 10px 11px; }
+  .why b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 11pt; margin-bottom: 3px; }
+  .why p { font-size: 8.5pt; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2in; }
+  .card { background: #fff; border: 1px solid rgba(42,31,29,.1); border-radius: 14px; padding: 14px 16px; }
+  .card h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 14pt; }
+  .card .sub { font-size: 8.5pt; color: var(--muted); margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th { text-align: left; font-size: 7pt; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 4px 0; }
+  td { padding: 6px 0; border-top: 1px solid rgba(42,31,29,.1); }
+  td.big { font-weight: 700; }
+  .margin { color: var(--deep); font-weight: 700; }
+  .note { font-size: 8pt; color: var(--muted); margin-top: 8px; }
+  .scents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .scents span { background: var(--blush); border-radius: 999px; padding: 3px 10px; font-size: 8.5pt; font-weight: 500; }
+  .ingredients { font-size: 8.5pt; color: var(--muted); margin-top: 10px; }
+  footer { margin-top: auto; background: linear-gradient(120deg,#b76e79 0%,#d4a08f 50%,#b76e79 100%); color: #fff; border-radius: 16px; padding: 14px 18px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; align-items: center; }
+  footer h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 15pt; }
+  footer p { font-size: 9pt; opacity: .95; }
+  footer .contact { text-align: right; font-size: 10pt; font-weight: 600; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <img src="../public/brand/rgl-badge-rosegold.svg" alt="Rose Gold Labs logo">
+    <div>
+      <div class="brand"><span>Rose Gold</span> Labs</div>
+      <div class="kicker">Skin &amp; nail nourishment bars · handcrafted in Conroe, Texas</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="kicker">Wholesale for boutiques, spas &amp; salons</div>
+      <h1>Soft hands, <em>no pump bottle</em> required.</h1>
+      <p class="lead">Solid lotion bars made by hand in small batches. Warm one in your palms and it melts right in. The rose-gold tin doesn't leak, so it lives in purses, cars and desk drawers, and it's an easy gift at the register.</p>
+    </div>
+    <div class="photos">
+      <img class="wide" src="../public/images/bare.webp" alt="">
+      <img src="../public/images/rose-2.webp" alt="">
+      <img src="../public/images/orange-vanilla.webp" alt="">
+    </div>
+  </section>
+
+  <section class="why">
+    <div><b>Sells itself</b><p>Testers win customers: one touch and they get it.</p></div>
+    <div><b>Small footprint</b><p>2.5" tins. Six fit in a tray by the register.</p></div>
+    <div><b>Giftable</b><p>Under $25, wrapped in a rose-gold tin.</p></div>
+    <div><b>Local maker</b><p>Woman-owned and handcrafted in Conroe, TX.</p></div>
+  </section>
+
+  <section class="cols">
+    <div class="card">
+      <h2>Wholesale</h2>
+      <div class="sub">Our label, ready for your shelf. Mix scents freely.</div>
+      <table>
+        <tr><th>Size</th><th>You pay</th><th>Retail</th><th>Your margin</th></tr>
+        <tr><td class="big">2 oz bar</td><td>$8</td><td>$15</td><td class="margin">47%</td></tr>
+        <tr><td class="big">4 oz bar</td><td>$13</td><td>$22</td><td class="margin">41%</td></tr>
+      </table>
+      <div class="scents"><span>Rose</span><span>Lavender</span><span>Orange + Vanilla</span><span>Plumeria</span><span>Spa-Day</span><span>Bare (fragrance-free)</span></div>
+      <p class="ingredients">Made with shea butter, beeswax, jojoba oil, vitamin E, coconut oil and almond oil (tree nut), plus essential oils in scented bars.</p>
+    </div>
+    <div class="card">
+      <h2>Private label</h2>
+      <div class="sub">Your logo on our bars, for spas, salons and gifts.</div>
+      <table>
+        <tr><th>Quantity</th><th>2 oz</th><th>4 oz</th></tr>
+        <tr><td class="big">50+ bars</td><td>$9</td><td>$14</td></tr>
+        <tr><td class="big">100+ bars</td><td>$8</td><td>$13</td></tr>
+        <tr><td class="big">200+ bars</td><td>$7</td><td>$12</td></tr>
+      </table>
+      <p class="note">Combine scents (not sizes) to reach a tier. Smaller runs: +$2 per bar, minimum 12. About 4 weeks production. 2.5" round label: supply your art or we'll design it.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <h3>Let's get you stocked.</h3>
+      <p>Now carried at Lush Flowers, Clear Lake. Ask about a starter order and a counter display.</p>
+    </div>
+    <div class="contact">
+      Rachel King, Founder<br>
+      rgllotionbars@gmail.com<br>
+      713-818-4927
+    </div>
+  </footer>
+</div>
+</body>
+</html>
