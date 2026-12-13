@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fbf6f1;
+  --color-blush: #f4e1da;
+  --color-petal: #ecc7bd;
+  --color-rose: #b76e79;
+  --color-rose-deep: #8e4b55;
+  --color-gold: #c9a27e;
+  --color-ink: #2a1f1d;
+  --color-muted: #6e5d58;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.rosegold-text {
+  background: linear-gradient(100deg, #8e4b55 0%, #b76e79 35%, #d9a38f 55%, #b76e79 75%, #8e4b55 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility rosegold-bg {
+  background: linear-gradient(120deg, #b76e79 0%, #d4a08f 50%, #b76e79 100%);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+.btn-primary {
+  @apply btn bg-ink text-cream hover:bg-rose-deep;
+}
+.btn-rose {
+  @apply btn rosegold-bg text-white shadow-sm hover:brightness-105;
+}
+.btn-outline {
+  @apply btn border border-ink/20 bg-white/60 text-ink hover:border-ink;
+}
+.input {
+  @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none transition focus:border-rose focus:ring-2 focus:ring-rose/20;
+}
+.label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wider text-muted uppercase;
+}
+.prose-policy h2 {
+  @apply mt-10 mb-3 font-display text-2xl;
+}
+.prose-policy p,
+.prose-policy li {
+  @apply mb-3 leading-relaxed text-ink/80;
+}
+.prose-policy ul {
+  @apply list-disc pl-6;
+}

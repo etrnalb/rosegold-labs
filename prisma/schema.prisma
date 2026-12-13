@@ -1,0 +1,89 @@
+// SQLite for local development. For production switch provider to "postgresql"
+// and point DATABASE_URL at a hosted Postgres (Neon, Supabase, RDS...).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  email            String    @unique
+  name             String?
+  passwordHash     String
+  isAdmin          Boolean   @default(false)
+  stripeCustomerId String?   @unique
+  createdAt        DateTime  @default(now())
+  orders           Order[]
+  reviews          Review[]
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  slug        String      @unique
+  name        String
+  tagline     String
+  description String
+  notes       String      // comma-separated scent notes
+  priceCents  Int
+  stock       Int         @default(0)
+  color       String      @default("#e8b4a8") // used for the generated bar artwork
+  imageUrl    String?
+  active      Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  reviews     Review[]
+  orderItems  OrderItem[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  userId    Int
+  rating    Int
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+}
+
+model Order {
+  id                   Int         @id @default(autoincrement())
+  userId               Int?
+  email                String
+  stripeSessionId      String?     @unique
+  stripeInvoiceId      String?     @unique
+  stripeSubscriptionId String?
+  status               String      @default("paid") // paid | fulfilled | refunded | needs_attention
+  isSubscription       Boolean     @default(false)
+  subtotalCents        Int
+  discountCents        Int         @default(0)
+  shippingCents        Int
+  taxCents             Int
+  totalCents           Int
+  shippingName         String?
+  shippingAddress      String?     // JSON
+  note                 String?
+  createdAt            DateTime    @default(now())
+  user                 User?       @relation(fields: [userId], references: [id])
+  items                OrderItem[]
+}
+
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  orderId    Int
+  productId  Int?
+  name       String
+  quantity   Int
+  unitCents  Int
+  details    String?
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}

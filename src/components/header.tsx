@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useCart } from "./providers";
+import { store } from "@/lib/config";
+
+const nav = [
+  { href: "/shop", label: "Shop soap" },
+  { href: "/bundle", label: "Build a bundle" },
+  { href: "/subscribe", label: "Subscribe & save" },
+  { href: "/about", label: "Our process" },
+];
+
+export function Header({ user }: { user: { name: string | null; isAdmin: boolean } | null }) {
+  const { lines, setOpen } = useCart();
+  const [menu, setMenu] = useState(false);
+  const count = lines.reduce((n, l) => n + l.quantity, 0);
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-ink/5 bg-cream/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <button className="md:hidden" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
+          <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d={menu ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
+          </svg>
+        </button>
+        <Link href="/" className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
+          <span className="rosegold-text">Rosegold</span> Labs
+        </Link>
+        <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} className="hover:text-rose-deep">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-4 text-sm font-medium">
+          {user?.isAdmin && (
+            <Link href="/admin" className="hidden rounded-full bg-ink px-3 py-1 text-xs text-cream sm:inline">
+              Admin
+            </Link>
+          )}
+          <Link href={user ? "/account" : "/login"} className="hidden hover:text-rose-deep sm:inline">
+            {user ? "Account" : "Log in"}
+          </Link>
+          <button onClick={() => setOpen(true)} className="relative flex items-center gap-1.5 hover:text-rose-deep" aria-label="Open cart">
+            <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+              <path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 016 0" />
+            </svg>
+            {count > 0 && (
+              <span className="absolute -top-1.5 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-rose px-1 text-[11px] font-bold text-white">
+                {count}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+      {menu && (
+        <nav className="border-t border-ink/5 px-4 py-4 md:hidden" aria-label={`${store.name} menu`}>
+          {[...nav, { href: user ? "/account" : "/login", label: user ? "Account" : "Log in" }, ...(user?.isAdmin ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => (
+            <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-2.5 font-display text-lg">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
