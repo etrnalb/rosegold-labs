@@ -1,3 +1,4 @@
+import { asset } from "@/lib/preview";
 // Product image. Uses the product photo when there is one; otherwise draws the
 // signature rose-gold tin in the product's color so the store never looks empty.
 export function ProductArt({
@@ -13,7 +14,7 @@ export function ProductArt({
 }) {
   if (imageUrl) {
     // eslint-disable-next-line @next/next/no-img-element -- local or admin-provided URLs from any host
-    return <img src={imageUrl} alt={name} loading="lazy" className={`h-full w-full object-cover ${className}`} />;
+    return <img src={asset(imageUrl)} alt={name} loading="lazy" className={`h-full w-full object-cover ${className}`} />;
   }
   const id = name.replace(/[^a-z0-9]/gi, "");
   return (

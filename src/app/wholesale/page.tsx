@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { formatMoney, store } from "@/lib/config";
 import { InquiryForm } from "./form";
+import { asset } from "@/lib/preview";
 
 export const metadata: Metadata = {
   title: "Wholesale & private label",
@@ -28,7 +29,7 @@ export default function Wholesale() {
           </ul>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- local photo */}
-        <img src="/images/shea-almond.webp" alt="Rose Gold Labs tins on linen with shea butter and almonds" className="aspect-square w-full rounded-[2rem] object-cover" />
+        <img src={asset("/images/shea-almond.webp")} alt="Rose Gold Labs tins on linen with shea butter and almonds" className="aspect-square w-full rounded-[2rem] object-cover" />
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">

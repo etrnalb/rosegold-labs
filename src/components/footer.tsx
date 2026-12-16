@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { store } from "@/lib/config";
+import { asset, isPreview } from "@/lib/preview";
 
 export function Footer() {
   return (
@@ -8,7 +9,7 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG */}
-            <img src="/brand/rgl-badge-pink.svg" alt="" width={48} height={48} className="h-12 w-12" />
+            <img src={asset("/brand/rgl-badge-pink.svg")} alt="" width={48} height={48} className="h-12 w-12" />
             <p className="font-display text-2xl text-cream">Rose Gold Labs</p>
           </div>
           <p className="mt-4 text-sm leading-relaxed">{store.tagline}</p>
@@ -31,7 +32,7 @@ export function Footer() {
             <li><Link href="/policies/refund" className="hover:text-white">Refunds &amp; returns</Link></li>
             <li><Link href="/where-to-buy" className="hover:text-white">Where to buy</Link></li>
             <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>
-            <li><Link href="/account" className="hover:text-white">My account</Link></li>
+            {!isPreview && <li><Link href="/account" className="hover:text-white">My account</Link></li>}
             <li><a href={`mailto:${store.supportEmail}`} className="hover:text-white">{store.supportEmail}</a></li>
           </ul>
         </div>

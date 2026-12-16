@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useCart } from "./providers";
 import { ProductArt } from "./product-art";
 import { formatMoney, store } from "@/lib/config";
+import { isPreview } from "@/lib/preview";
 
 export function CartDrawer({ signedIn }: { signedIn: boolean }) {
   const { lines, variantById, open, setOpen, setQuantity, remove } = useCart();
@@ -162,7 +163,16 @@ export function CartDrawer({ signedIn }: { signedIn: boolean }) {
                 </div>
               </div>
 
-              {subscribe && !signedIn ? (
+              {isPreview ? (
+                <a
+                  href={`mailto:${store.supportEmail}?subject=${encodeURIComponent("Order request")}&body=${encodeURIComponent(
+                    `Hi! I'd like to order:\n\n${priced.map((p) => `${p.line.quantity} x ${p.name} (${p.sub})`).join("\n")}\n\n${subscribe ? "As a subscription, " + (store.subscriptionIntervals.find((i) => i.months === interval)?.label ?? "") + "\n\n" : ""}Name:\nShipping address:\n`
+                  )}`}
+                  className="btn-rose w-full py-4 text-base"
+                >
+                  Email us to order · {formatMoney(afterDiscount)}
+                </a>
+              ) : subscribe && !signedIn ? (
                 <Link href="/login?next=/shop" onClick={() => setOpen(false)} className="btn-primary w-full">
                   Log in to subscribe
                 </Link>
@@ -172,7 +182,9 @@ export function CartDrawer({ signedIn }: { signedIn: boolean }) {
                 </button>
               )}
               {error && <p className="text-center text-sm text-red-700">{error}</p>}
-              <p className="text-center text-xs text-muted">Card, Apple Pay, Google Pay, Link and more via Stripe</p>
+              <p className="text-center text-xs text-muted">
+                {isPreview ? "Online checkout is opening soon. Until then, email us and we'll send an invoice." : "Card, Apple Pay, Google Pay, Link and more via Stripe"}
+              </p>
             </div>
           </>
         )}

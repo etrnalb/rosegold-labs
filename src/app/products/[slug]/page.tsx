@@ -8,6 +8,7 @@ import { Stars } from "@/components/stars";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { formatMoney, store } from "@/lib/config";
 import { AddToCart, ReviewForm, TrackView } from "./client";
+import { isPreview } from "@/lib/preview";
 
 async function load(slug: string) {
   return db.product.findFirst({
@@ -113,7 +114,14 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             ))}
           </div>
           <div>
-            {user ? (
+            {isPreview ? (
+              <div className="rounded-3xl border border-ink/10 bg-white/70 p-6 text-sm">
+                <p className="font-display text-xl">Tried it?</p>
+                <p className="mt-2 text-muted">
+                  We&apos;d love to hear from you: <a className="underline" href={`mailto:${store.supportEmail}?subject=${encodeURIComponent(`Review: ${product.name}`)}`}>email us your review</a>.
+                </p>
+              </div>
+            ) : user ? (
               <ReviewForm productId={product.id} />
             ) : (
               <div className="rounded-3xl border border-ink/10 bg-white/70 p-6 text-sm">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "./providers";
 import { store } from "@/lib/config";
+import { asset, isPreview } from "@/lib/preview";
 
 const nav = [
   { href: "/shop", label: "Shop" },
@@ -28,7 +29,7 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
         </button>
         <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight sm:text-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG */}
-          <img src="/brand/rgl-badge-rosegold.svg" alt="" width={40} height={40} className="h-9 w-9 sm:h-10 sm:w-10" />
+          <img src={asset("/brand/rgl-badge-rosegold.svg")} alt="" width={40} height={40} className="h-9 w-9 sm:h-10 sm:w-10" />
           <span>
             <span className="rosegold-text">Rose Gold</span> Labs
           </span>
@@ -46,9 +47,11 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
               Admin
             </Link>
           )}
-          <Link href={user ? "/account" : "/login"} className="hidden hover:text-rose-deep sm:inline">
-            {user ? "Account" : "Log in"}
-          </Link>
+          {!isPreview && (
+            <Link href={user ? "/account" : "/login"} className="hidden hover:text-rose-deep sm:inline">
+              {user ? "Account" : "Log in"}
+            </Link>
+          )}
           <button onClick={() => setOpen(true)} className="relative flex items-center gap-1.5 hover:text-rose-deep" aria-label="Open cart">
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
               <path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 016 0" />
@@ -63,7 +66,7 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
       </div>
       {menu && (
         <nav className="border-t border-ink/5 px-4 py-4 lg:hidden" aria-label={`${store.name} menu`}>
-          {[...nav, { href: user ? "/account" : "/login", label: user ? "Account" : "Log in" }, ...(user?.isAdmin ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => (
+          {[...nav, ...(isPreview ? [] : [{ href: user ? "/account" : "/login", label: user ? "Account" : "Log in" }]), ...(user?.isAdmin ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-2.5 font-display text-lg">
               {n.label}
             </Link>

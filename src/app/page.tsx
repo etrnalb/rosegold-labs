@@ -5,6 +5,7 @@ import { ProductCard } from "@/components/product-card";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { Stars } from "@/components/stars";
 import { formatMoney, store } from "@/lib/config";
+import { asset } from "@/lib/preview";
 
 export default async function Home() {
   const catalog = await getCatalog();
@@ -46,9 +47,9 @@ export default async function Home() {
           </div>
           <div className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- local photo */}
-            <img src="/images/bare.webp" alt="Rose Gold Labs lotion bar tins with shea butter and almonds" className="aspect-square w-full rounded-[2rem] object-cover shadow-sm" />
+            <img src={asset("/images/bare.webp")} alt="Rose Gold Labs lotion bar tins with shea butter and almonds" className="aspect-square w-full rounded-[2rem] object-cover shadow-sm" />
             {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG */}
-            <img src="/brand/rgl-badge-rosegold.svg" alt="" className="absolute -bottom-6 -left-6 hidden h-28 w-28 drop-shadow-md sm:block" />
+            <img src={asset("/brand/rgl-badge-rosegold.svg")} alt="" className="absolute -bottom-6 -left-6 hidden h-28 w-28 drop-shadow-md sm:block" />
           </div>
         </div>
       </section>
@@ -114,7 +115,7 @@ export default async function Home() {
       <section className="mt-20 bg-blush/60">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- local photo */}
-          <img src="/images/orange-vanilla.webp" alt="Orange + Vanilla lotion bar with magnolia and orange" className="aspect-square w-full rounded-[2rem] object-cover" />
+          <img src={asset("/images/orange-vanilla.webp")} alt="Orange + Vanilla lotion bar with magnolia and orange" className="aspect-square w-full rounded-[2rem] object-cover" />
           <div>
             <p className="text-xs font-semibold tracking-[0.25em] text-rose-deep uppercase">Our story</p>
             <h2 className="mt-2 font-display text-4xl">Made for the dry hands in our own family</h2>

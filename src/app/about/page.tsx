@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { store } from "@/lib/config";
+import { asset } from "@/lib/preview";
 
 export const metadata: Metadata = { title: "Our story" };
 
@@ -11,7 +12,7 @@ export default function About() {
       <p className="text-xs font-semibold tracking-[0.25em] text-rose-deep uppercase">Our story</p>
       <h1 className="mt-2 font-display text-5xl leading-tight">It started with dry hands at home.</h1>
       {/* eslint-disable-next-line @next/next/no-img-element -- local photo */}
-      <img src="/images/rose.webp" alt="Rose lotion bar tin with fresh roses on marble" className="mt-10 aspect-[16/10] w-full rounded-[2rem] object-cover" />
+      <img src={asset("/images/rose.webp")} alt="Rose lotion bar tin with fresh roses on marble" className="mt-10 aspect-[16/10] w-full rounded-[2rem] object-cover" />
       <div className="prose-policy mt-10">
         <p>
           Rose Gold Labs began with a simple question from our founder, Rachel King: how do I make my family&apos;s
