@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { formatMoney, store } from "@/lib/config";
 import { InquiryForm } from "./form";
 import { asset } from "@/lib/preview";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Wholesale & private label",
   description: "Carry Rose Gold Labs solid lotion bars in your boutique, spa or salon. Wholesale pricing and custom private labels.",
-};
+  path: "/wholesale",
+});
 
 export default function Wholesale() {
   const w = store.wholesale;

@@ -1,8 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { formatMoney, store } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Subscribe & save" };
+export const metadata: Metadata = pageMeta({
+  title: "Subscribe & save",
+  description: `Never run out. Subscribe and save ${store.subscribeDiscountPercent}% on lotion bars delivered every 1, 2 or 3 months.`,
+  path: "/subscribe",
+});
 
 export default function Subscribe() {
   return (

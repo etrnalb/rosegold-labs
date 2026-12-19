@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -6,7 +7,7 @@ import { formatMoney } from "@/lib/config";
 import { OrderStatus } from "@/components/order-status";
 import { logout } from "../login/actions";
 
-export const metadata: Metadata = { title: "My account" };
+export const metadata: Metadata = pageMeta({ title: "My account", noindex: true });
 
 export default async function Account() {
   const user = await requireUser("/account");

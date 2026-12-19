@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { policies, policyUpdated } from "@/lib/policies";
+import { pageMeta } from "@/lib/seo";
+import { store } from "@/lib/config";
 
 export async function generateMetadata({ params }: PageProps<"/policies/[slug]">): Promise<Metadata> {
-  const p = policies[(await params).slug];
-  return p ? { title: p.title } : {};
+  const { slug } = await params;
+  const p = policies[slug];
+  return p ? pageMeta({ title: p.title, description: `Read the ${store.name} ${p.title.toLowerCase()}.`, path: `/policies/${slug}` }) : {};
 }
 
 export default async function Policy({ params }: PageProps<"/policies/[slug]">) {

@@ -9,6 +9,7 @@ import { RecentlyViewed } from "@/components/recently-viewed";
 import { formatMoney, store } from "@/lib/config";
 import { AddToCart, ReviewForm, TrackView } from "./client";
 import { isPreview } from "@/lib/preview";
+import { absUrl, ogImage, pageMeta } from "@/lib/seo";
 
 async function load(slug: string) {
   return db.product.findFirst({
@@ -22,7 +23,10 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const p = await load((await params).slug);
-  return p ? { title: p.name, description: p.tagline } : {};
+  if (!p) return {};
+  const meta = pageMeta({ title: p.name, description: p.tagline, path: `/products/${p.slug}` });
+  if (p.imageUrl) meta.openGraph = { ...meta.openGraph, images: [{ url: absUrl(p.imageUrl), alt: p.name }] };
+  return meta;
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
@@ -35,9 +39,33 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const minPrice = Math.min(...product.variants.map((v) => v.priceCents));
   const subPrice = Math.round((minPrice * (100 - store.subscribeDiscountPercent)) / 100);
   const isBar = product.category === "lotion-bar";
+  // Product details for Google (price, stock, rating). Only facts the page already shows.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || product.tagline,
+    image: [absUrl(product.imageUrl || ogImage.url)],
+    brand: { "@type": "Brand", name: store.name },
+    url: absUrl(`/products/${product.slug}`),
+    offers: product.variants.map((v) => ({
+      "@type": "Offer",
+      name: v.label,
+      sku: `${product.slug}-${v.id}`,
+      price: (v.priceCents / 100).toFixed(2),
+      priceCurrency: store.currency.toUpperCase(),
+      availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      url: absUrl(`/products/${product.slug}`),
+    })),
+    ...(avg !== null && {
+      aggregateRating: { "@type": "AggregateRating", ratingValue: avg.toFixed(1), reviewCount: product.reviews.length, bestRating: 5, worstRating: 1 },
+    }),
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TrackView id={product.id} />
       <section className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 md:grid-cols-2">
         <div className="aspect-square overflow-hidden rounded-3xl bg-blush">
@@ -68,7 +96,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             </div>
           )}
           <div className="mt-8">
-            <AddToCart variants={product.variants.map((v) => ({ id: v.id, label: v.label, priceCents: v.priceCents, stock: v.stock }))} />
+            <AddToCart name={product.name} variants={product.variants.map((v) => ({ id: v.id, label: v.label, priceCents: v.priceCents, stock: v.stock }))} />
           </div>
           <div className="mt-8 divide-y divide-ink/10 rounded-2xl border border-ink/10 text-sm">
             {isBar && (

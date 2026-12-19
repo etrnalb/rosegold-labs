@@ -20,11 +20,16 @@ wget -q -e robots=off --recursive --level=inf --no-host-directories --page-requi
   --reject-regex '/(admin|account|login|signup|checkout|api)(/|\?|$)|\?' \
   --directory-prefix=preview-out "$BASE/" || true
 
+# Not linked from any page, so fetch them directly. GitHub Pages serves 404.html for missing paths.
+curl -sf "$BASE/robots.txt" -o preview-out/robots.txt
+curl -sf "$BASE/sitemap.xml" -o preview-out/sitemap.xml
+curl -s "$BASE/this-page-does-not-exist" -o preview-out/404.html
+grep -q "find that page" preview-out/404.html || { echo "404 page missing" >&2; exit 1; }
+
 # Next serves chunks referenced only from JS; copy the whole static folder to be safe.
 mkdir -p preview-out/_next && cp -r .next/static preview-out/_next/
 cp -r public/. preview-out/
-cp src/app/icon.svg preview-out/icon.svg
-# Pages: index.html.html -> fix, 404 page, no Jekyll.
+# Pages: index.html.html -> fix, no Jekyll.
 [ -f preview-out/index.html ] || mv preview-out/rosegold-labs.html preview-out/index.html 2>/dev/null || true
 touch preview-out/.nojekyll
 echo "Pages: $(find preview-out -name '*.html' | wc -l)"

@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { store } from "@/lib/config";
 import { asset } from "@/lib/preview";
 
-export const metadata: Metadata = { title: "Our story" };
+export const metadata: Metadata = pageMeta({
+  title: "Our story",
+  description: `How ${store.name} started: solid lotion bars for skin and nails, handcrafted in ${store.location}.`,
+  path: "/about",
+});
 
 // Draft based on the founder's consultation. Have Rachel approve before launch.
 export default function About() {

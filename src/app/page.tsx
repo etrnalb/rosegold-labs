@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { pageMeta, siteDescription } from "@/lib/seo";
 import { getCatalog } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { ProductCard } from "@/components/product-card";
@@ -6,6 +8,8 @@ import { RecentlyViewed } from "@/components/recently-viewed";
 import { Stars } from "@/components/stars";
 import { formatMoney, store } from "@/lib/config";
 import { asset } from "@/lib/preview";
+
+export const metadata: Metadata = pageMeta({ description: siteDescription, path: "/" });
 
 export default async function Home() {
   const catalog = await getCatalog();

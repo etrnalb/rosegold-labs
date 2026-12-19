@@ -7,15 +7,31 @@ import { Footer } from "@/components/footer";
 import { CartDrawer } from "@/components/cart-drawer";
 import { getCatalog } from "@/lib/catalog";
 import { currentUser } from "@/lib/auth";
-import { store, formatMoney } from "@/lib/config";
+import { store, formatMoney, siteUrl } from "@/lib/config";
+import { asset } from "@/lib/preview";
+import { analyticsToken, pageMeta, siteDescription } from "@/lib/seo";
+import Script from "next/script";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["SOFT", "opsz"] });
 
 export const metadata: Metadata = {
+  ...pageMeta({ description: siteDescription }),
+  metadataBase: new URL(`${siteUrl()}/`),
   title: { default: `${store.name}: solid lotion bars for skin & nails`, template: `%s · ${store.name}` },
-  description: "Handcrafted solid lotion bars and lip balms made in Conroe, Texas with shea butter, beeswax, jojoba and essential oils.",
+  applicationName: store.name,
+  icons: {
+    icon: [
+      { url: asset("/favicon.ico"), sizes: "48x48" },
+      { url: asset("/icon.svg"), type: "image/svg+xml" },
+    ],
+    apple: { url: asset("/apple-touch-icon.png"), sizes: "180x180" },
+  },
+  manifest: asset("/site.webmanifest"),
+  twitter: { card: "summary_large_image" },
 };
+
+export const viewport = { themeColor: "#fbf6f1" };
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +50,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <CartDrawer signedIn={!!user} />
         </Providers>
+        {analyticsToken && (
+          <Script
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: analyticsToken })}
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

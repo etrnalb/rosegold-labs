@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { formatMoney, store } from "@/lib/config";
 import { getCatalog } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 import { RecentlyViewed } from "@/components/recently-viewed";
 
-export const metadata: Metadata = { title: "Shop lotion bars" };
+export const metadata: Metadata = pageMeta({
+  title: "Shop lotion bars",
+  description: `Shop handcrafted solid lotion bars and lip balm from ${store.name}, made in ${store.location}. Free U.S. shipping on orders over ${formatMoney(store.freeShippingThresholdCents)}.`,
+  path: "/shop",
+});
 
 export default async function Shop({ searchParams }: PageProps<"/shop">) {
   const { canceled } = await searchParams;

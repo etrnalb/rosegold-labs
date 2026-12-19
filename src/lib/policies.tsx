@@ -1,4 +1,5 @@
 import { formatMoney, store } from "./config";
+import { analyticsToken } from "@/lib/seo";
 
 // TEMPLATE POLICIES. These are a starting point, not legal advice.
 // Have them reviewed for the business's state before launch.
@@ -47,6 +48,9 @@ export const policies: Record<string, { title: string; body: React.ReactNode }> 
           <li><strong>Payment information:</strong> handled entirely by Stripe. We do not receive or store full card numbers.</li>
           <li><strong>Reviews</strong> you choose to post.</li>
           <li><strong>Browser storage:</strong> we keep your cart and recently viewed items in your browser&apos;s local storage, plus a cookie that keeps you logged in.</li>
+          {analyticsToken && (
+            <li><strong>Visit statistics:</strong> we use Cloudflare Web Analytics to count page views. It does not use cookies or follow you across other websites.</li>
+          )}
         </ul>
         <h2>How we use it</h2>
         <ul>
@@ -56,7 +60,7 @@ export const policies: Record<string, { title: string; body: React.ReactNode }> 
           <li>To comply with tax and legal obligations</li>
         </ul>
         <h2>Who we share it with</h2>
-        <p>We share information only with service providers who help us run the store: Stripe (payments and tax calculation), our shipping carriers, and our hosting provider. We do not sell your personal information.</p>
+        <p>We share information only with service providers who help us run the store: Stripe (payments and tax calculation), our shipping carriers{analyticsToken ? ", our hosting provider, and Cloudflare (visit statistics)" : ", and our hosting provider"}. We do not sell your personal information.</p>
         <h2>Retention</h2>
         <p>We keep order records as long as needed for accounting and tax purposes. You can ask us to delete your account at any time.</p>
         <h2>Your rights</h2>

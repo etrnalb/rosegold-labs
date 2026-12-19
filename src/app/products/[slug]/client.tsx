@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/providers";
 import { submitReview } from "./actions";
 import { formatMoney } from "@/lib/config";
@@ -13,13 +13,40 @@ export function TrackView({ id }: { id: number }) {
 
 type V = { id: number; label: string; priceCents: number; stock: number };
 
-export function AddToCart({ variants }: { variants: V[] }) {
+// On phones, whenever the main "Add to cart" button is off screen (below the photo at first, or
+// scrolled past), a bar with the same button sits at the bottom. Hidden at the footer so it never covers it.
+function useStickyBar() {
+  const anchor = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const el = anchor.current;
+    const footer = document.querySelector("footer");
+    if (!el) return;
+    let offscreen = false;
+    let footerVisible = false;
+    const update = () => setShow(offscreen && !footerVisible);
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === el) offscreen = !e.isIntersecting;
+        else footerVisible = e.isIntersecting;
+      }
+      update();
+    });
+    io.observe(el);
+    if (footer) io.observe(footer);
+    return () => io.disconnect();
+  }, []);
+  return { anchor, show };
+}
+
+export function AddToCart({ name, variants }: { name: string; variants: V[] }) {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const [id, setId] = useState((variants.find((v) => v.stock > 0) ?? variants[0]).id);
   const v = variants.find((x) => x.id === id) ?? variants[0];
+  const { anchor, show } = useStickyBar();
   return (
-    <div>
+    <div ref={anchor}>
       {variants.length > 1 && (
         <div className="mb-4">
           <p className="label">Size</p>
@@ -55,6 +82,21 @@ export function AddToCart({ variants }: { variants: V[] }) {
         </div>
       )}
       {v.stock > 0 && v.stock <= 5 && <p className="mt-3 text-sm text-rose-deep">Only {v.stock} left in this size.</p>}
+      {v.stock > 0 && (
+        <div
+          className={`fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-cream/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur motion-safe:transition-transform md:hidden ${show ? "translate-y-0" : "pointer-events-none translate-y-full"}`}
+          aria-hidden={!show}
+          inert={!show}
+        >
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{name}</p>
+              <p className="text-sm text-muted">{variants.length > 1 ? `${v.label} · ` : ""}{formatMoney(v.priceCents * qty)}</p>
+            </div>
+            <button onClick={() => addItem(v.id, qty)} className="btn-primary shrink-0 px-6 py-3">Add to cart</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

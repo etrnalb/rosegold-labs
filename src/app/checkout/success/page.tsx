@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { stripe } from "@/lib/stripe";
 import { ClearCart } from "./clear-cart";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({ title: "Order confirmed", noindex: true });
 
 export default async function Success({ searchParams }: PageProps<"/checkout/success">) {
   const { session_id } = await searchParams;

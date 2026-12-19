@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { store } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Where to buy" };
+export const metadata: Metadata = pageMeta({
+  title: "Where to buy",
+  description: `Shops that carry ${store.name} solid lotion bars, or order online and we'll ship to you.`,
+  path: "/where-to-buy",
+});
 
 export default function WhereToBuy() {
   const stockists = store.stockists.filter((s) => s.confirmed);
