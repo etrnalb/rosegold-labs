@@ -7,6 +7,7 @@ import { stripe, automaticTax } from "@/lib/stripe";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { store, siteUrl } from "@/lib/config";
+import { allowRequest, TOO_MANY } from "@/lib/rate-limit";
 
 const body = z.object({
   cart: cartSchema,
@@ -17,6 +18,7 @@ const body = z.object({
 const TAX_CODE = "txcd_99999999"; // General tangible goods
 
 export async function POST(req: Request) {
+  if (!(await allowRequest("forms"))) return NextResponse.json({ error: TOO_MANY }, { status: 429 });
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Your cart looks invalid. Try refreshing." }, { status: 400 });
   const { cart, subscribe, intervalMonths } = parsed.data;

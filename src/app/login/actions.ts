@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
+import { allowRequest, TOO_MANY } from "@/lib/rate-limit";
 
 type State = { error?: string };
 
@@ -22,6 +23,7 @@ const signupSchema = z.object({
 });
 
 export async function signup(_: State, form: FormData): Promise<State> {
+  if (!(await allowRequest("auth"))) return { error: TOO_MANY };
   const parsed = signupSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { name, email, password } = parsed.data;
@@ -32,6 +34,7 @@ export async function signup(_: State, form: FormData): Promise<State> {
 }
 
 export async function login(_: State, form: FormData): Promise<State> {
+  if (!(await allowRequest("auth"))) return { error: TOO_MANY };
   const email = String(form.get("email") ?? "").toLowerCase().trim();
   const password = String(form.get("password") ?? "");
   const user = await db.user.findUnique({ where: { email } });

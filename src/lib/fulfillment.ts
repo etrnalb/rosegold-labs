@@ -8,9 +8,12 @@ import { store } from "./config";
 type Address = Stripe.Address | null | undefined;
 
 /**
- * Records an order and decrements stock in one transaction. Stock is only
- * decremented when enough is left, so it never goes negative; an order that
- * could not be fully reserved is flagged "needs_attention" for the admin.
+ * Records an order, then decrements stock. Stock is only decremented when enough is left, so it never
+ * goes negative; an order that could not be fully reserved is flagged "needs_attention" for the admin.
+ *
+ * The order row is written FIRST: Stripe retries webhooks, and the unique Stripe session/invoice id
+ * makes a repeat fail right there, before any stock moves. This matters on Cloudflare D1, which
+ * ignores transactions, so a later failure can't roll back an earlier stock change.
  */
 async function recordOrder(input: {
   cartEncoded: string;
@@ -31,50 +34,56 @@ async function recordOrder(input: {
   const cart = decodeCart(input.cartEncoded);
   const priced = await priceCart(cart);
 
+  let orderId: number;
   try {
-    await db.$transaction(async (tx) => {
-      const shortages: string[] = [];
-      const need = new Map<number, number>();
-      for (const l of priced.lines) for (const c of l.consumes) need.set(c.variantId, (need.get(c.variantId) ?? 0) + c.units * l.quantity);
-      for (const [variantId, units] of need) {
-        const res = await tx.variant.updateMany({ where: { id: variantId, stock: { gte: units } }, data: { stock: { decrement: units } } });
-        if (res.count === 0) shortages.push(`size #${variantId} short by up to ${units}`);
-      }
-
-      await tx.order.create({
-        data: {
-          userId: input.userId,
-          email: input.email,
-          stripeSessionId: input.stripeSessionId,
-          stripeInvoiceId: input.stripeInvoiceId,
-          stripeSubscriptionId: input.stripeSubscriptionId,
-          isSubscription: input.isSubscription,
-          status: shortages.length ? "needs_attention" : "paid",
-          note: shortages.length ? `Stock shortage at payment time: ${shortages.join("; ")}` : null,
-          subtotalCents: input.subtotalCents,
-          discountCents: input.discountCents,
-          shippingCents: input.shippingCents,
-          taxCents: input.taxCents,
-          totalCents: input.totalCents,
-          shippingName: input.shippingName ?? null,
-          shippingAddress: input.shippingAddress ? JSON.stringify(input.shippingAddress) : null,
-          items: {
-            create: priced.lines.map((l) => ({
-              productId: l.productId ?? null,
-              variantId: l.variantId ?? null,
-              name: l.name,
-              quantity: l.quantity,
-              unitCents: input.isSubscription ? Math.round((l.unitCents * (100 - store.subscribeDiscountPercent)) / 100) : l.unitCents,
-              details: l.productId ? null : (l.description ?? null),
-            })),
-          },
+    const order = await db.order.create({
+      data: {
+        userId: input.userId,
+        email: input.email,
+        stripeSessionId: input.stripeSessionId,
+        stripeInvoiceId: input.stripeInvoiceId,
+        stripeSubscriptionId: input.stripeSubscriptionId,
+        isSubscription: input.isSubscription,
+        status: "paid",
+        subtotalCents: input.subtotalCents,
+        discountCents: input.discountCents,
+        shippingCents: input.shippingCents,
+        taxCents: input.taxCents,
+        totalCents: input.totalCents,
+        shippingName: input.shippingName ?? null,
+        shippingAddress: input.shippingAddress ? JSON.stringify(input.shippingAddress) : null,
+        items: {
+          create: priced.lines.map((l) => ({
+            productId: l.productId ?? null,
+            variantId: l.variantId ?? null,
+            name: l.name,
+            quantity: l.quantity,
+            unitCents: input.isSubscription ? Math.round((l.unitCents * (100 - store.subscribeDiscountPercent)) / 100) : l.unitCents,
+            details: l.productId ? null : (l.description ?? null),
+          })),
         },
-      });
+      },
+      select: { id: true },
     });
+    orderId = order.id;
   } catch (e) {
-    // Stripe retries webhooks; a unique-constraint hit means we already recorded this one.
+    // A unique-constraint hit means Stripe re-sent an event we already recorded: nothing to do.
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return;
     throw e;
+  }
+
+  const shortages: string[] = [];
+  const need = new Map<number, number>();
+  for (const l of priced.lines) for (const c of l.consumes) need.set(c.variantId, (need.get(c.variantId) ?? 0) + c.units * l.quantity);
+  for (const [variantId, units] of need) {
+    const res = await db.variant.updateMany({ where: { id: variantId, stock: { gte: units } }, data: { stock: { decrement: units } } });
+    if (res.count === 0) shortages.push(`size #${variantId} short by up to ${units}`);
+  }
+  if (shortages.length) {
+    await db.order.update({
+      where: { id: orderId },
+      data: { status: "needs_attention", note: `Stock shortage at payment time: ${shortages.join("; ")}` },
+    });
   }
 }
 

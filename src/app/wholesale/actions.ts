@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { allowRequest, TOO_MANY } from "@/lib/rate-limit";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Enter your name").max(100),
@@ -17,6 +18,7 @@ const schema = z.object({
 type InquiryState = { ok?: boolean; error?: string };
 
 export async function submitInquiry(_: InquiryState, form: FormData): Promise<InquiryState> {
+  if (!(await allowRequest("forms"))) return { error: TOO_MANY };
   // Honeypot: real people never see or fill this field.
   if (String(form.get("website") ?? "") !== "") return { ok: true };
   const parsed = schema.safeParse(Object.fromEntries(form));

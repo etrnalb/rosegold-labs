@@ -9,7 +9,7 @@ import { getCatalog } from "@/lib/catalog";
 import { currentUser } from "@/lib/auth";
 import { store, formatMoney, siteUrl } from "@/lib/config";
 import { asset } from "@/lib/preview";
-import { analyticsToken, pageMeta, siteDescription } from "@/lib/seo";
+import { analyticsToken, isStaging, pageMeta, siteDescription } from "@/lib/seo";
 import Script from "next/script";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   },
   manifest: asset("/site.webmanifest"),
   twitter: { card: "summary_large_image" },
+  ...(isStaging && { robots: { index: false, follow: false } }),
 };
 
 export const viewport = { themeColor: "#fbf6f1" };
@@ -41,6 +42,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <Providers catalog={catalog}>
+          {isStaging && (
+            <div className="bg-ink px-4 py-2 text-center text-xs font-semibold text-cream">
+              Test store: payments use Stripe test mode, so no real orders are placed or charged.
+            </div>
+          )}
           <div className="rosegold-bg px-4 py-2 text-center text-xs font-semibold tracking-wider text-white uppercase">
             Free U.S. shipping on orders over {formatMoney(store.freeShippingThresholdCents)} · Subscribe &amp; save{" "}
             {store.subscribeDiscountPercent}%

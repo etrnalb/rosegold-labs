@@ -52,8 +52,9 @@ export function CartDrawer({ signedIn }: { signedIn: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cart: lines, subscribe, intervalMonths: interval }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok) throw new Error(data.error || "Checkout failed");
+      if (!data.url) throw new Error("Checkout failed");
       window.location.href = data.url;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Checkout failed");
