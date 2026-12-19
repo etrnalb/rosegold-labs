@@ -1,0 +1,10 @@
+User-Agent: *
+Allow: /rosegold-labs/
+Disallow: /rosegold-labs/admin
+Disallow: /rosegold-labs/account
+Disallow: /rosegold-labs/checkout
+Disallow: /rosegold-labs/api
+Disallow: /rosegold-labs/login
+Disallow: /rosegold-labs/signup
+
+Sitemap: https://etrnalb.github.io/rosegold-labs/sitemap.xml
