@@ -19,10 +19,11 @@ exec corepack pnpm@10 "$@"
 ' > "$SHIM/pnpm"; chmod +x "$SHIM/pnpm"
   export PATH="$SHIM:$PATH"
 fi
+# (`if`, not `&&`: with set -e, a missing .env would otherwise end the script.)
 for f in .env*; do
-  case "$f" in .env.example) ;; *) [ -e "$f" ] && mv "$f" "$f.cf-hidden" ;; esac
+  if [ -e "$f" ] && [ "$f" != .env.example ]; then mv "$f" "$f.cf-hidden"; fi
 done
-restore() { for f in .env*.cf-hidden; do [ -e "$f" ] && mv "$f" "${f%.cf-hidden}"; done; }
+restore() { for f in .env*.cf-hidden; do if [ -e "$f" ]; then mv "$f" "${f%.cf-hidden}"; fi; done; }
 trap restore EXIT
 
 export NEXT_PUBLIC_SITE_URL="$SITE_URL" NEXT_PUBLIC_STAGING=1
