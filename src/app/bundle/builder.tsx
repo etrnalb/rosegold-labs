@@ -16,6 +16,7 @@ export function BundleBuilder() {
   const full = picks.length === size;
   const countOf = (id: number) => picks.filter((p) => p === id).length;
   const retail = picks.reduce((s, id) => s + (variantById.get(id)?.variant.priceCents ?? 0), 0);
+  const saves = retail - store.bundle.priceCents;
 
   function add(id: number) {
     const ref = variantById.get(id);
@@ -71,8 +72,8 @@ export function BundleBuilder() {
           })}
         </div>
         <div className="mt-6 space-y-1 text-sm">
-          <div className="flex justify-between text-muted"><span>Bought separately</span><span className="line-through">{formatMoney(retail)}</span></div>
           <div className="flex justify-between font-semibold"><span>Set price</span><span>{formatMoney(store.bundle.priceCents)}</span></div>
+          {full && saves > 0 && <p className="text-muted">You save {formatMoney(saves)} compared to buying them one by one.</p>}
         </div>
         <button
           disabled={!full}

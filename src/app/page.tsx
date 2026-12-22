@@ -7,6 +7,8 @@ import { ProductCard } from "@/components/product-card";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { Stars } from "@/components/stars";
 import { formatMoney, store } from "@/lib/config";
+import { publicName } from "@/lib/public-name";
+import { lowestPrice, sizePrices } from "@/lib/size-prices";
 import { asset } from "@/lib/preview";
 
 export const metadata: Metadata = pageMeta({ description: siteDescription, path: "/" });
@@ -14,15 +16,15 @@ export const metadata: Metadata = pageMeta({ description: siteDescription, path:
 export default async function Home() {
   const catalog = await getCatalog();
   const reviews = await db.review.findMany({
-    where: { rating: { gte: 4 } },
+    where: { approved: true, rating: { gte: 4 } },
     orderBy: { createdAt: "desc" },
     take: 3,
     include: { product: { select: { name: true } }, user: { select: { name: true } } },
   });
   const bars = catalog.filter((p) => p.category === "lotion-bar");
   const balm = catalog.find((p) => p.category === "lip-balm");
-  const from = Math.min(...bars.flatMap((p) => p.variants.map((v) => v.priceCents)));
-  const stockists = store.stockists.filter((s) => s.confirmed);
+  const from = lowestPrice(bars);
+  const stockists = store.stockists;
 
   return (
     <>
@@ -40,7 +42,7 @@ export default async function Home() {
               your palms and it melts right in. The tin won&apos;t leak in your purse.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/shop" className="btn-primary">Shop lotion bars · from {formatMoney(from)}</Link>
+              <Link href="/shop" className="btn-primary">Shop lotion bars{from !== null && ` · from ${formatMoney(from)}`}</Link>
               <Link href="/wholesale" className="btn-outline">For shops &amp; spas</Link>
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
@@ -81,7 +83,7 @@ export default async function Home() {
           <div>
             <p className="text-xs font-semibold tracking-[0.25em] text-rose-deep uppercase">The scents</p>
             <h2 className="mt-2 font-display text-4xl">Pick your bar</h2>
-            <p className="mt-2 text-muted">2 oz {formatMoney(1500)} · 4 oz {formatMoney(2200)}</p>
+            <p className="mt-2 text-muted">{[...sizePrices(bars)].map(([size, price]) => `${size} ${price}`).join(" · ")}</p>
           </div>
           <Link href="/shop" className="hidden text-sm font-semibold underline sm:block">Shop all</Link>
         </div>
@@ -102,7 +104,7 @@ export default async function Home() {
           </Link>
           <Link href="/subscribe" className="group rounded-3xl border border-ink/10 bg-white/70 p-7 transition hover:border-rose">
             <p className="font-display text-2xl">Subscribe &amp; save {store.subscribeDiscountPercent}%</p>
-            <p className="mt-2 text-sm text-muted">Your bars on a schedule. Skip or cancel anytime.</p>
+            <p className="mt-2 text-sm text-muted">Your bars on a schedule. Cancel anytime.</p>
             <p className="mt-5 text-sm font-semibold text-rose-deep group-hover:underline">How it works →</p>
           </Link>
           {balm && (
@@ -136,14 +138,14 @@ export default async function Home() {
       {/* Reviews */}
       {reviews.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="font-display text-4xl">What customers say</h2>
+          <h2 className="font-display text-4xl">Some of our favorite reviews</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {reviews.map((r) => (
               <figure key={r.id} className="rounded-3xl border border-ink/10 bg-white/70 p-7">
                 <Stars rating={r.rating} />
                 <p className="mt-3 font-semibold">{r.title}</p>
                 <blockquote className="mt-2 text-sm leading-relaxed text-muted">{r.body}</blockquote>
-                <figcaption className="mt-4 text-xs text-muted">{r.user.name ?? "Verified customer"} · {r.product.name}</figcaption>
+                <figcaption className="mt-4 text-xs text-muted">{publicName(r.user.name)} · {r.product.name}</figcaption>
               </figure>
             ))}
           </div>
@@ -167,9 +169,9 @@ export default async function Home() {
             <Link href="/where-to-buy" className="mt-5 inline-block text-sm font-semibold text-rose-deep underline">All locations →</Link>
           </div>
           <div className="rosegold-bg rounded-3xl p-8 text-white">
-            <p className="text-xs font-semibold tracking-[0.25em] uppercase opacity-80">Boutiques, spas &amp; salons</p>
+            <p className="text-xs font-semibold tracking-[0.25em] uppercase">Boutiques, spas &amp; salons</p>
             <h2 className="mt-2 font-display text-3xl">Carry Rose Gold Labs</h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/90">
+            <p className="mt-3 text-sm leading-relaxed">
               Wholesale pricing from {formatMoney(store.wholesale.base[0].priceCents)} a bar, mixed scents welcome, and custom
               private labels for your shop or spa.
             </p>

@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The tests build into their own folder, so they never touch a running dev server's.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Static GitHub Pages preview is served from /<repo>; see scripts/build-preview.sh.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
   // Lets phones on the local network load dev assets (http://<this-computer-ip>:3000).

@@ -16,9 +16,23 @@ model User {
   passwordHash     String
   isAdmin          Boolean   @default(false)
   stripeCustomerId String?   @unique
+  sessionVersion   Int       @default(0) // goes up when the password is reset, which logs out every device
   createdAt        DateTime  @default(now())
   orders           Order[]
   reviews          Review[]
+  passwordResets   PasswordReset[]
+}
+
+// A "forgot my password" link. Only a hash of the link's code is kept, it works once and for an hour.
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Product {
@@ -75,6 +89,7 @@ model Review {
   rating    Int
   title     String
   body      String
+  approved  Boolean  @default(false) // shown in the store only after the owner approves it
   createdAt DateTime @default(now())
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -89,6 +104,7 @@ model Order {
   stripeSessionId      String?     @unique
   stripeInvoiceId      String?     @unique
   stripeSubscriptionId String?
+  stripePaymentId      String?     @unique // payment intent, used to match refunds
   status               String      @default("paid") // paid | fulfilled | refunded | needs_attention
   isSubscription       Boolean     @default(false)
   subtotalCents        Int
@@ -96,12 +112,22 @@ model Order {
   shippingCents        Int
   taxCents             Int
   totalCents           Int
+  refundedCents        Int         @default(0)
+  refundedAt           DateTime?
   shippingName         String?
   shippingAddress      String?     // JSON
+  carrier              String?     // usps | ups | fedex | other
+  trackingNumber       String?
+  shippedAt            DateTime?
+  confirmationSentAt   DateTime?   // when the "we got your order" email went out
+  shippedEmailSentAt   DateTime?   // when the "it's on its way" email went out
   note                 String?
   createdAt            DateTime    @default(now())
   user                 User?       @relation(fields: [userId], references: [id])
   items                OrderItem[]
+
+  @@index([createdAt])
+  @@index([userId])
 }
 
 model OrderItem {

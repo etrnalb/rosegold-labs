@@ -7,6 +7,8 @@ import { ProductArt } from "@/components/product-art";
 import { Stars } from "@/components/stars";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { formatMoney, store } from "@/lib/config";
+import { formatDay } from "@/lib/dates";
+import { publicName } from "@/lib/public-name";
 import { AddToCart, ReviewForm, TrackView } from "./client";
 import { isPreview } from "@/lib/preview";
 import { absUrl, ogImage, pageMeta } from "@/lib/seo";
@@ -16,7 +18,7 @@ async function load(slug: string) {
     where: { slug, active: true },
     include: {
       variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
-      reviews: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
+      reviews: { where: { approved: true }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
     },
   });
 }
@@ -105,6 +107,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 <p className="mt-2 text-muted">Warm the bar between your palms for a few seconds, then apply lavishly to hands, cuticles, elbows and feet. Store below about 80°F; like chocolate, it softens in heat.</p>
               </details>
             )}
+            {!product.ingredients && (
+              <div className="p-5">
+                <strong>Ingredients:</strong> we&apos;re still confirming the full list for this one. Our lotion bars contain almond oil (a tree nut), so if you
+                have an allergy, please <a className="text-rose-deep underline" href={`mailto:${store.supportEmail}?subject=${encodeURIComponent(`Ingredients: ${product.name}`)}`}>ask us</a> before you order.
+              </div>
+            )}
             {product.ingredients && (
               <details className="p-5">
                 <summary className="cursor-pointer font-semibold">Ingredients</summary>
@@ -136,7 +144,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 <p className="mt-2 font-semibold">{r.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{r.body}</p>
                 <p className="mt-2 text-xs text-muted">
-                  {r.user.name ?? "Customer"} · {r.createdAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  {publicName(r.user.name)} · {formatDay(r.createdAt)}
                 </p>
               </article>
             ))}

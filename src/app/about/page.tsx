@@ -36,7 +36,7 @@ export default function About() {
         <h2>Still made by hand</h2>
         <p>
           Every bar is still poured by hand, in small batches, in {store.location}. Rose Gold Labs is woman-owned, and the
-          bars are sold online and in a handful of Texas boutiques.
+          bars are sold online and in local Texas shops.
         </p>
       </div>
       <div className="mt-10 flex flex-wrap gap-3">

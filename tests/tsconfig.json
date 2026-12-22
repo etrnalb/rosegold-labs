@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "target": "ES2022", "incremental": false },
+  "include": ["**/*.ts", "../next-env.d.ts", "../cloudflare-env.d.ts"],
+  "exclude": []
+}

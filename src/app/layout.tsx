@@ -47,13 +47,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               Test store: payments use Stripe test mode, so no real orders are placed or charged.
             </div>
           )}
-          <div className="rosegold-bg px-4 py-2 text-center text-xs font-semibold tracking-wider text-white uppercase">
+          <aside aria-label="Offers" className="rosegold-bg px-4 py-2 text-center text-xs font-semibold tracking-wider text-white uppercase">
             Free U.S. shipping on orders over {formatMoney(store.freeShippingThresholdCents)} · Subscribe &amp; save{" "}
             {store.subscribeDiscountPercent}%
-          </div>
+          </aside>
           <Header user={user ? { name: user.name, isAdmin: user.isAdmin } : null} />
           <main className="flex-1">{children}</main>
-          <Footer />
+          <Footer lipBalm={catalog.find((p) => p.category === "lip-balm")?.slug} />
           <CartDrawer signedIn={!!user} />
         </Providers>
         {analyticsToken && (

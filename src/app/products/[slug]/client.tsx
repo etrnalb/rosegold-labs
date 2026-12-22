@@ -2,12 +2,13 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/providers";
+import { FormError } from "@/components/form-error";
 import { submitReview } from "./actions";
+import { viewed } from "@/lib/cart-store";
 import { formatMoney } from "@/lib/config";
 
 export function TrackView({ id }: { id: number }) {
-  const { markViewed } = useCart();
-  useEffect(() => markViewed(id), [id, markViewed]);
+  useEffect(() => viewed(id), [id]);
   return null;
 }
 
@@ -104,7 +105,7 @@ export function AddToCart({ name, variants }: { name: string; variants: V[] }) {
 export function ReviewForm({ productId }: { productId: number }) {
   const [state, action, pending] = useActionState(submitReview, {});
   const [rating, setRating] = useState(0);
-  if (state.ok) return <p className="rounded-2xl bg-blush px-5 py-4 text-sm">Thanks! Your review is posted.</p>;
+  if (state.ok) return <p role="status" className="rounded-2xl bg-blush px-5 py-4 text-sm">Thank you! We read every review and will post yours soon.</p>;
   return (
     <form action={action} className="space-y-4 rounded-3xl border border-ink/10 bg-white/70 p-6">
       <p className="font-display text-xl">Write a review</p>
@@ -127,14 +128,15 @@ export function ReviewForm({ productId }: { productId: number }) {
       </div>
       <div>
         <label className="label" htmlFor="title">Title</label>
-        <input id="title" name="title" className="input" maxLength={80} required />
+        <input id="title" name="title" className="input" maxLength={80} defaultValue={state.typed?.title} required />
       </div>
       <div>
         <label className="label" htmlFor="body">Review</label>
-        <textarea id="body" name="body" rows={4} className="input" maxLength={2000} required />
+        <textarea id="body" name="body" rows={4} className="input" maxLength={2000} defaultValue={state.typed?.body} required />
       </div>
-      {state.error && <p className="text-sm text-red-700">{state.error}</p>}
-      <button disabled={pending} className="btn-primary">{pending ? "Posting…" : "Post review"}</button>
+      <FormError>{state.error}</FormError>
+      <button disabled={pending} className="btn-primary">{pending ? "Sending…" : "Send review"}</button>
+      <p className="text-xs text-muted">Your first name and last initial are shown with it.</p>
     </form>
   );
 }

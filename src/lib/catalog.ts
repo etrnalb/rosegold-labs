@@ -9,7 +9,7 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
       orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
       include: { variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] } },
     }),
-    db.review.groupBy({ by: ["productId"], _avg: { rating: true }, _count: true }),
+    db.review.groupBy({ by: ["productId"], where: { approved: true }, _avg: { rating: true }, _count: true }),
   ]);
   const r = new Map(ratings.map((x) => [x.productId, x]));
   return products

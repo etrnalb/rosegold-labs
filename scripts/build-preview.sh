@@ -17,7 +17,7 @@ rm -rf preview-out && mkdir -p preview-out
 BASE="http://localhost:$PORT$NEXT_PUBLIC_BASE_PATH"
 wget -q -e robots=off --recursive --level=inf --no-host-directories --page-requisites \
   --adjust-extension --cut-dirs="$(tr -cd / <<<"$NEXT_PUBLIC_BASE_PATH" | wc -c)" \
-  --reject-regex '/(admin|account|login|signup|checkout|api)(/|\?|$)|\?' \
+  --reject-regex '/(admin|account|login|signup|forgot-password|reset-password|checkout|api)(/|\?|$)|\?' \
   --directory-prefix=preview-out "$BASE/" || true
 
 # Not linked from any page, so fetch them directly. GitHub Pages serves 404.html for missing paths.

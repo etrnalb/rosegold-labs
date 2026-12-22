@@ -3,17 +3,20 @@
 import { useActionState, useState } from "react";
 import type { Product, Variant } from "@prisma/client";
 import { saveProduct, type FormState } from "./actions";
+import { FormError } from "@/components/form-error";
 import { ProductArt } from "@/components/product-art";
 
-type Row = { key: string; id?: number; label: string; price: string; stock: string; bundleEligible: boolean };
+type Row = { key: string; id?: number; label: string; price: string; stock: string; stockWas: number; bundleEligible: boolean };
 
 const defaults: Row[] = [
-  { key: "a", label: "2 oz", price: "15.00", stock: "0", bundleEligible: true },
-  { key: "b", label: "4 oz", price: "22.00", stock: "0", bundleEligible: false },
+  { key: "a", label: "2 oz", price: "15.00", stock: "0", stockWas: 0, bundleEligible: true },
+  { key: "b", label: "4 oz", price: "22.00", stock: "0", stockWas: 0, bundleEligible: false },
 ];
 
 export function ProductForm({ product }: { product?: Product & { variants: Variant[] } }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProduct.bind(null, product?.id ?? null), {});
+  // What the fields start with: what was just typed if saving failed, otherwise what is saved.
+  const was = state.typed ?? { ...product, active: (product?.active ?? true) ? "on" : undefined };
   const [color, setColor] = useState(product?.color ?? "#e9a3b4");
   const [name, setName] = useState(product?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
@@ -25,12 +28,13 @@ export function ProductForm({ product }: { product?: Product & { variants: Varia
       label: v.label,
       price: (v.priceCents / 100).toFixed(2),
       stock: String(v.stock),
+      stockWas: v.stock,
       bundleEligible: v.bundleEligible,
     })) ?? defaults,
   );
   const update = (key: string, patch: Partial<Row>) => setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const variantsJson = JSON.stringify(
-    rows.map((r) => ({ id: r.id, label: r.label, price: Number(r.price), stock: Math.max(0, Math.floor(Number(r.stock) || 0)), bundleEligible: r.bundleEligible })),
+    rows.map((r) => ({ id: r.id, label: r.label, price: Number(r.price), stock: Math.max(0, Math.floor(Number(r.stock) || 0)), stockWas: r.stockWas, bundleEligible: r.bundleEligible })),
   );
 
   return (
@@ -50,7 +54,7 @@ export function ProductForm({ product }: { product?: Product & { variants: Varia
           </div>
           <div>
             <label className="label" htmlFor="category">Type</label>
-            <select id="category" name="category" className="input" defaultValue={product?.category ?? "lotion-bar"}>
+            <select id="category" name="category" className="input" key={was.category} defaultValue={was.category ?? "lotion-bar"}>
               <option value="lotion-bar">Lotion bar</option>
               <option value="lip-balm">Lip balm</option>
             </select>
@@ -63,22 +67,22 @@ export function ProductForm({ product }: { product?: Product & { variants: Varia
           </div>
           <div>
             <label className="label" htmlFor="sortOrder">Sort order</label>
-            <input id="sortOrder" name="sortOrder" type="number" className="input" defaultValue={product?.sortOrder ?? 0} />
+            <input id="sortOrder" name="sortOrder" type="number" className="input" defaultValue={was.sortOrder ?? 0} />
           </div>
         </div>
         <div>
           <label className="label" htmlFor="tagline">Tagline</label>
-          <input id="tagline" name="tagline" className="input" required maxLength={140} defaultValue={product?.tagline} />
+          <input id="tagline" name="tagline" className="input" required maxLength={140} defaultValue={was.tagline} />
         </div>
         <div>
           <label className="label" htmlFor="description">Description</label>
-          <textarea id="description" name="description" rows={4} className="input" required defaultValue={product?.description} />
+          <textarea id="description" name="description" rows={4} className="input" required defaultValue={was.description} />
           <p className="mt-1 text-xs text-muted">Stick to cosmetic wording like &quot;moisturizes&quot; and &quot;softens&quot;. Avoid &quot;heals&quot;, &quot;treats&quot;, &quot;remedy&quot; and &quot;organic&quot; claims.</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="notes">Scent notes (comma-separated)</label>
-            <input id="notes" name="notes" className="input" defaultValue={product?.notes} placeholder="rose" />
+            <input id="notes" name="notes" className="input" defaultValue={was.notes} placeholder="rose" />
           </div>
           <div>
             <label className="label" htmlFor="imageUrl">Photo (https URL or /images/file.webp)</label>
@@ -87,7 +91,7 @@ export function ProductForm({ product }: { product?: Product & { variants: Varia
         </div>
         <div>
           <label className="label" htmlFor="ingredients">Full ingredient list</label>
-          <textarea id="ingredients" name="ingredients" rows={2} className="input" defaultValue={product?.ingredients} />
+          <textarea id="ingredients" name="ingredients" rows={2} className="input" defaultValue={was.ingredients} />
         </div>
 
         <fieldset className="rounded-2xl border border-ink/10 p-4">
@@ -106,15 +110,15 @@ export function ProductForm({ product }: { product?: Product & { variants: Varia
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">Label · price (USD) · stock · eligible for the Try 3 Set</p>
-          <button type="button" onClick={() => setRows([...rows, { key: crypto.randomUUID(), label: "", price: "15.00", stock: "0", bundleEligible: false }])} className="mt-3 text-sm font-semibold text-rose-deep underline">
+          <button type="button" onClick={() => setRows([...rows, { key: crypto.randomUUID(), label: "", price: "15.00", stock: "0", stockWas: 0, bundleEligible: false }])} className="mt-3 text-sm font-semibold text-rose-deep underline">
             + Add size
           </button>
         </fieldset>
 
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="active" defaultChecked={product?.active ?? true} className="accent-rose" /> Show in store
+          <input key={was.active ?? "off"} type="checkbox" name="active" defaultChecked={was.active === "on"} className="accent-rose" /> Show in store
         </label>
-        {state.error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
+        <FormError className="rounded-xl bg-red-50 p-3">{state.error}</FormError>
         <button disabled={pending} className="btn-primary">{pending ? "Saving…" : product ? "Save changes" : "Create product"}</button>
       </div>
       <div>

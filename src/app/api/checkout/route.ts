@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { z } from "zod";
 import { cartSchema } from "@/lib/cart-types";
-import { priceCart, encodeCart } from "@/lib/pricing";
+import { priceCart, encodeCart, unitPrice } from "@/lib/pricing";
 import { stripe, automaticTax } from "@/lib/stripe";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -45,7 +45,11 @@ export async function POST(req: Request) {
     }
   }
 
-  const encoded = encodeCart(cart);
+  const lines = priced.lines.map((l) => ({ ...l, unitCents: unitPrice(l.unitCents, subscribe) }));
+  const subtotal = lines.reduce((sum, l) => sum + l.unitCents * l.quantity, 0);
+  const freeShipping = subtotal >= store.freeShippingThresholdCents;
+  // priceCart gives one line per cart line, in order, when there are no problems.
+  const encoded = encodeCart(cart, lines.map((l) => l.unitCents));
   if (encoded.length > 480) {
     return NextResponse.json({ error: "Your cart has too many different items for one order. Split it into two orders." }, { status: 400 });
   }
@@ -75,11 +79,10 @@ export async function POST(req: Request) {
   let session: Stripe.Checkout.Session;
   try {
     if (!subscribe) {
-      const free = priced.subtotalCents >= store.freeShippingThresholdCents;
       session = await s.checkout.sessions.create({
         ...common,
         mode: "payment",
-        line_items: priced.lines.map((l) => ({
+        line_items: lines.map((l) => ({
           quantity: l.quantity,
           price_data: {
             currency: store.currency,
@@ -91,9 +94,9 @@ export async function POST(req: Request) {
         shipping_options: [
           {
             shipping_rate_data: {
-              display_name: free ? "Free standard shipping" : "Standard shipping",
+              display_name: freeShipping ? "Free standard shipping" : "Standard shipping",
               type: "fixed_amount",
-              fixed_amount: { amount: free ? 0 : store.standardShippingCents, currency: store.currency },
+              fixed_amount: { amount: freeShipping ? 0 : store.standardShippingCents, currency: store.currency },
               tax_behavior: "exclusive",
               delivery_estimate: { minimum: { unit: "business_day", value: 3 }, maximum: { unit: "business_day", value: 7 } },
             },
@@ -111,23 +114,18 @@ export async function POST(req: Request) {
         payment_intent_data: { metadata },
       });
     } else {
-      const pct = store.subscribeDiscountPercent;
       const recurring = { interval: "month" as const, interval_count: intervalMonths };
-      const discountedSubtotal = priced.lines.reduce(
-        (sum, l) => sum + Math.round((l.unitCents * (100 - pct)) / 100) * l.quantity,
-        0,
-      );
-      const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = priced.lines.map((l) => ({
+      const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = lines.map((l) => ({
         quantity: l.quantity,
         price_data: {
           currency: store.currency,
-          unit_amount: Math.round((l.unitCents * (100 - pct)) / 100),
+          unit_amount: l.unitCents,
           recurring,
           tax_behavior: "exclusive",
-          product_data: { name: `${l.name} (subscribe & save ${pct}%)`, tax_code: TAX_CODE },
+          product_data: { name: `${l.name} (subscribe & save ${store.subscribeDiscountPercent}%)`, tax_code: TAX_CODE },
         },
       }));
-      if (discountedSubtotal < store.freeShippingThresholdCents) {
+      if (!freeShipping) {
         lineItems.push({
           quantity: 1,
           price_data: {

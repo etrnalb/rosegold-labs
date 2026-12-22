@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function WhereToBuy() {
-  const stockists = store.stockists.filter((s) => s.confirmed);
+  const stockists = store.stockists;
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <p className="text-xs font-semibold tracking-[0.25em] text-rose-deep uppercase">Find us in person</p>
