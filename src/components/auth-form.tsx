@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { FormError } from "./form-error";
 
-type Action = (state: { error?: string }, form: FormData) => Promise<{ error?: string }>;
+type State = { error?: string; typed?: { name?: string; email?: string } };
+type Action = (state: State, form: FormData) => Promise<State>;
 
-export function AuthForm({ mode, action, next }: { mode: "login" | "signup"; action: Action; next: string }) {
+export function AuthForm({ mode, action, next, notice }: { mode: "login" | "signup"; action: Action; next: string; notice?: string }) {
   const [state, formAction, pending] = useActionState(action, {});
   const signup = mode === "signup";
   return (
@@ -14,17 +16,18 @@ export function AuthForm({ mode, action, next }: { mode: "login" | "signup"; act
       <p className="mt-2 text-muted">
         {signup ? "Track orders, manage subscriptions and leave reviews." : "Log in to see your orders and subscriptions."}
       </p>
+      {notice && <p role="status" className="mt-6 rounded-2xl bg-blush px-5 py-3 text-sm">{notice}</p>}
       <form action={formAction} className="mt-8 space-y-4">
         <input type="hidden" name="next" value={next} />
         {signup && (
           <div>
             <label htmlFor="name" className="label">Name</label>
-            <input id="name" name="name" className="input" autoComplete="name" required />
+            <input id="name" name="name" className="input" autoComplete="name" maxLength={80} defaultValue={state.typed?.name} required />
           </div>
         )}
         <div>
           <label htmlFor="email" className="label">Email</label>
-          <input id="email" name="email" type="email" className="input" autoComplete="email" required />
+          <input id="email" name="email" type="email" className="input" autoComplete="email" defaultValue={state.typed?.email} required />
         </div>
         <div>
           <label htmlFor="password" className="label">Password</label>
@@ -37,8 +40,13 @@ export function AuthForm({ mode, action, next }: { mode: "login" | "signup"; act
             autoComplete={signup ? "new-password" : "current-password"}
             required
           />
+          {!signup && (
+            <Link href="/forgot-password" className="mt-2 inline-block text-sm text-rose-deep underline">
+              Forgot your password?
+            </Link>
+          )}
         </div>
-        {state.error && <p className="text-sm text-red-700">{state.error}</p>}
+        <FormError>{state.error}</FormError>
         <button disabled={pending} className="btn-primary w-full py-4">
           {pending ? "One moment…" : signup ? "Create account" : "Log in"}
         </button>

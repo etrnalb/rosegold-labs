@@ -1,7 +1,11 @@
+import { requireAdmin } from "@/lib/auth";
+import { formatDayTime } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { SubmitButton } from "@/components/submit-button";
 import { setInquiryStatus } from "../actions";
 
 export default async function Inquiries() {
+  await requireAdmin();
   const items = await db.wholesaleInquiry.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
   if (!items.length) return <p className="text-muted">No wholesale inquiries yet. They appear here when a shop fills in the form on /wholesale.</p>;
   return (
@@ -12,16 +16,16 @@ export default async function Inquiries() {
             <div>
               <p className="font-semibold">{q.business} <span className="font-normal text-muted">· {q.name}</span></p>
               <p className="text-sm"><a href={`mailto:${q.email}`} className="text-rose-deep underline">{q.email}</a>{q.phone && ` · ${q.phone}`}</p>
-              <p className="text-xs text-muted">{q.createdAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+              <p className="text-xs text-muted">{formatDayTime(q.createdAt)}</p>
             </div>
             <form action={setInquiryStatus} className="flex gap-2">
               <input type="hidden" name="id" value={q.id} />
-              <select name="status" defaultValue={q.status} className="input w-auto py-1.5 text-xs" aria-label="Inquiry status">
+              <select key={q.status} name="status" defaultValue={q.status} className="input w-auto py-1.5 text-xs" aria-label="Inquiry status">
                 <option value="new">New</option>
                 <option value="contacted">Contacted</option>
                 <option value="closed">Closed</option>
               </select>
-              <button className="rounded-full border border-ink/15 px-3 text-xs font-semibold hover:border-ink">Update</button>
+              <SubmitButton className="rounded-full border border-ink/15 px-3 text-xs font-semibold hover:border-ink">Update</SubmitButton>
             </form>
           </div>
           <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-3">

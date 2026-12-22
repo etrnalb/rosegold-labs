@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { useCart } from "@/components/providers";
+import { cart } from "@/lib/cart-store";
 
+// Empties the saved cart itself, so it doesn't matter what else on the page has loaded yet.
 export function ClearCart() {
-  const { clear } = useCart();
-  useEffect(() => clear(), [clear]);
+  useEffect(() => cart.set(() => []), []);
   return null;
 }

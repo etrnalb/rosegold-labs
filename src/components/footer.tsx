@@ -2,7 +2,7 @@ import Link from "next/link";
 import { store } from "@/lib/config";
 import { asset, isPreview } from "@/lib/preview";
 
-export function Footer() {
+export function Footer({ lipBalm }: { lipBalm?: string }) {
   return (
     <footer className="mt-24 bg-ink text-cream/80">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -19,7 +19,7 @@ export function Footer() {
           <p className="mb-3 text-xs font-semibold tracking-widest text-gold uppercase">Shop</p>
           <ul className="space-y-2 text-sm">
             <li><Link href="/shop" className="hover:text-white">Lotion bars</Link></li>
-            <li><Link href="/products/lip-balm" className="hover:text-white">Lip balm</Link></li>
+            {lipBalm && <li><Link href={`/products/${lipBalm}`} className="hover:text-white">Lip balm</Link></li>}
             <li><Link href="/bundle" className="hover:text-white">Try 3 Set</Link></li>
             <li><Link href="/subscribe" className="hover:text-white">Subscribe &amp; save</Link></li>
             <li><Link href="/wholesale" className="hover:text-white">Wholesale &amp; private label</Link></li>

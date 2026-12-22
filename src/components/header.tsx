@@ -22,7 +22,7 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
   return (
     <header className="sticky top-0 z-30 border-b border-ink/5 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <button className="lg:hidden" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
+        <button className="lg:hidden" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu} aria-controls="site-menu">
           <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d={menu ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
           </svg>
@@ -52,7 +52,7 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
               {user ? "Account" : "Log in"}
             </Link>
           )}
-          <button onClick={() => setOpen(true)} className="relative flex items-center gap-1.5 hover:text-rose-deep" aria-label="Open cart">
+          <button onClick={() => setOpen(true)} className="relative flex items-center gap-1.5 hover:text-rose-deep" aria-label={count ? `Open cart, ${count} ${count === 1 ? "item" : "items"}` : "Open cart"}>
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
               <path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 016 0" />
             </svg>
@@ -65,7 +65,7 @@ export function Header({ user }: { user: { name: string | null; isAdmin: boolean
         </div>
       </div>
       {menu && (
-        <nav className="border-t border-ink/5 px-4 py-4 lg:hidden" aria-label={`${store.name} menu`}>
+        <nav id="site-menu" className="border-t border-ink/5 px-4 py-4 lg:hidden" aria-label={`${store.name} menu`}>
           {[...nav, ...(isPreview ? [] : [{ href: user ? "/account" : "/login", label: user ? "Account" : "Log in" }]), ...(user?.isAdmin ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-2.5 font-display text-lg">
               {n.label}

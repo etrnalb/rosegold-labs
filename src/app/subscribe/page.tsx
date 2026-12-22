@@ -1,8 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { formatMoney, store } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Subscribe & save" };
+export const metadata: Metadata = pageMeta({
+  title: "Subscribe & save",
+  description: `Never run out. Subscribe and save ${store.subscribeDiscountPercent}% on lotion bars delivered every 1, 2 or 3 months.`,
+  path: "/subscribe",
+});
 
 export default function Subscribe() {
   return (
@@ -13,7 +18,7 @@ export default function Subscribe() {
         {[
           { t: "1. Fill your cart", b: "Add any scents and sizes, or a Try 3 Set." },
           { t: "2. Choose subscribe", b: "In the cart, pick Subscribe & Save and choose every 1, 2 or 3 months." },
-          { t: "3. Relax", b: "We ship on schedule. Skip, change or cancel any time from your account." },
+          { t: "3. Relax", b: "We ship on schedule until you cancel, which you can do any time from your account." },
         ].map((s) => (
           <div key={s.t} className="rounded-3xl border border-ink/10 bg-white/70 p-6">
             <p className="font-display text-xl">{s.t}</p>
@@ -25,6 +30,7 @@ export default function Subscribe() {
         <li>✓ {store.subscribeDiscountPercent}% off every order, including the first</li>
         <li>✓ Free shipping when your order is over {formatMoney(store.freeShippingThresholdCents)}</li>
         <li>✓ No commitment: cancel before your next renewal and you won&apos;t be charged again</li>
+        <li>✓ Need to skip or change a delivery? Email us and we&apos;ll take care of it</li>
       </ul>
       <div className="mt-10 flex gap-3">
         <Link href="/shop" className="btn-primary">Start shopping</Link>

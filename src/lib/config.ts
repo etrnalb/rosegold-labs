@@ -1,8 +1,10 @@
-// Store-wide settings. Change prices and thresholds here; per-size prices live in the admin.
+// Store-wide settings. Change thresholds and offers here; the price of each size lives in the admin.
+// Every visitor's browser downloads this file: no notes, private details or unconfirmed facts.
 export const store = {
   name: "Rose Gold Labs",
   tagline: "Solid lotion bars for skin & nails, handcrafted in Texas.",
   location: "Conroe, TX",
+  timeZone: "America/Chicago", // dates on orders, reviews and the sales export
   supportEmail: "rgllotionbars@gmail.com",
   currency: "usd",
   freeShippingThresholdCents: 7000,
@@ -14,12 +16,11 @@ export const store = {
     priceCents: 4000, // three 2 oz bars for $40 (vs $45)
     name: "Try 3 Set",
   },
-  // "Where to buy". Only entries with confirmed: true are shown.
-  // Names come from the consultation transcript; confirm spelling and city with the owner.
-  stockists: [
-    { name: "Lush Flowers", city: "Clear Lake, TX", url: "", confirmed: true },
-    { name: "Bean Els (name unclear in transcript)", city: "Conroe, TX", url: "", confirmed: false },
-  ],
+  // The most one cart line can hold. Checkout refuses more.
+  maxItemQuantity: 50,
+  maxSetQuantity: 20,
+  // "Where to buy". Only shops the owner has confirmed.
+  stockists: [{ name: "Lush Flowers", city: "Clear Lake, TX", url: "" }],
   subscriptionIntervals: [
     { months: 1, label: "Every month" },
     { months: 2, label: "Every 2 months" },

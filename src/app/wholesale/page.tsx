@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { getCatalog } from "@/lib/catalog";
 import { formatMoney, store } from "@/lib/config";
+import { sizePrices } from "@/lib/size-prices";
 import { InquiryForm } from "./form";
 import { asset } from "@/lib/preview";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Wholesale & private label",
   description: "Carry Rose Gold Labs solid lotion bars in your boutique, spa or salon. Wholesale pricing and custom private labels.",
-};
+  path: "/wholesale",
+});
 
-export default function Wholesale() {
+export default async function Wholesale() {
   const w = store.wholesale;
-  const stockists = store.stockists.filter((s) => s.confirmed);
+  const bars = (await getCatalog()).filter((p) => p.category === "lotion-bar");
+  const retail = sizePrices(bars);
+  const stockists = store.stockists;
   return (
     <>
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:grid-cols-2">
@@ -23,7 +29,7 @@ export default function Wholesale() {
           </p>
           <ul className="mt-6 space-y-2 text-sm text-muted">
             <li>✓ Handcrafted in small batches in {store.location}</li>
-            <li>✓ Six scents including fragrance-free, in 2 oz and 4 oz</li>
+            <li>✓ {bars.length} scents{bars.some((p) => /fragrance-free/i.test(p.name)) && ", fragrance-free included"}, in {[...retail.keys()].join(" and ")}</li>
             <li>✓ Mix scents freely to reach your price break</li>
             <li>✓ Woman-owned small business</li>
           </ul>
@@ -46,7 +52,7 @@ export default function Wholesale() {
                   <tr key={b.size}>
                     <td className="py-3 font-semibold">{b.size} bar</td>
                     <td className="py-3">{formatMoney(b.priceCents)}</td>
-                    <td className="py-3 text-muted">{formatMoney(b.size === "2 oz" ? 1500 : 2200)}</td>
+                    <td className="py-3 text-muted">{retail.get(b.size) ?? "Ask us"}</td>
                   </tr>
                 ))}
               </tbody>

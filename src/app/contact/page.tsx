@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { store } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = pageMeta({
+  title: "Contact",
+  description: `Questions about an order, a scent or an ingredient? Email ${store.name}. We read every message.`,
+  path: "/contact",
+});
 
 export default function Contact() {
   return (

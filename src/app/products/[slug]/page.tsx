@@ -7,22 +7,28 @@ import { ProductArt } from "@/components/product-art";
 import { Stars } from "@/components/stars";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { formatMoney, store } from "@/lib/config";
+import { formatDay } from "@/lib/dates";
+import { publicName } from "@/lib/public-name";
 import { AddToCart, ReviewForm, TrackView } from "./client";
 import { isPreview } from "@/lib/preview";
+import { absUrl, ogImage, pageMeta } from "@/lib/seo";
 
 async function load(slug: string) {
   return db.product.findFirst({
     where: { slug, active: true },
     include: {
       variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
-      reviews: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
+      reviews: { where: { approved: true }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
     },
   });
 }
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const p = await load((await params).slug);
-  return p ? { title: p.name, description: p.tagline } : {};
+  if (!p) return {};
+  const meta = pageMeta({ title: p.name, description: p.tagline, path: `/products/${p.slug}` });
+  if (p.imageUrl) meta.openGraph = { ...meta.openGraph, images: [{ url: absUrl(p.imageUrl), alt: p.name }] };
+  return meta;
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
@@ -35,9 +41,33 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const minPrice = Math.min(...product.variants.map((v) => v.priceCents));
   const subPrice = Math.round((minPrice * (100 - store.subscribeDiscountPercent)) / 100);
   const isBar = product.category === "lotion-bar";
+  // Product details for Google (price, stock, rating). Only facts the page already shows.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || product.tagline,
+    image: [absUrl(product.imageUrl || ogImage.url)],
+    brand: { "@type": "Brand", name: store.name },
+    url: absUrl(`/products/${product.slug}`),
+    offers: product.variants.map((v) => ({
+      "@type": "Offer",
+      name: v.label,
+      sku: `${product.slug}-${v.id}`,
+      price: (v.priceCents / 100).toFixed(2),
+      priceCurrency: store.currency.toUpperCase(),
+      availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      url: absUrl(`/products/${product.slug}`),
+    })),
+    ...(avg !== null && {
+      aggregateRating: { "@type": "AggregateRating", ratingValue: avg.toFixed(1), reviewCount: product.reviews.length, bestRating: 5, worstRating: 1 },
+    }),
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TrackView id={product.id} />
       <section className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 md:grid-cols-2">
         <div className="aspect-square overflow-hidden rounded-3xl bg-blush">
@@ -68,7 +98,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             </div>
           )}
           <div className="mt-8">
-            <AddToCart variants={product.variants.map((v) => ({ id: v.id, label: v.label, priceCents: v.priceCents, stock: v.stock }))} />
+            <AddToCart name={product.name} variants={product.variants.map((v) => ({ id: v.id, label: v.label, priceCents: v.priceCents, stock: v.stock }))} />
           </div>
           <div className="mt-8 divide-y divide-ink/10 rounded-2xl border border-ink/10 text-sm">
             {isBar && (
@@ -76,6 +106,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 <summary className="cursor-pointer font-semibold">How to use</summary>
                 <p className="mt-2 text-muted">Warm the bar between your palms for a few seconds, then apply lavishly to hands, cuticles, elbows and feet. Store below about 80°F; like chocolate, it softens in heat.</p>
               </details>
+            )}
+            {!product.ingredients && (
+              <div className="p-5">
+                <strong>Ingredients:</strong> we&apos;re still confirming the full list for this one. Our lotion bars contain almond oil (a tree nut), so if you
+                have an allergy, please <a className="text-rose-deep underline" href={`mailto:${store.supportEmail}?subject=${encodeURIComponent(`Ingredients: ${product.name}`)}`}>ask us</a> before you order.
+              </div>
             )}
             {product.ingredients && (
               <details className="p-5">
@@ -108,7 +144,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 <p className="mt-2 font-semibold">{r.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{r.body}</p>
                 <p className="mt-2 text-xs text-muted">
-                  {r.user.name ?? "Customer"} · {r.createdAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  {publicName(r.user.name)} · {formatDay(r.createdAt)}
                 </p>
               </article>
             ))}

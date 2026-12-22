@@ -27,10 +27,10 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       </Link>
       <div className="mt-4 flex flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
-          <Link href={`/products/${product.slug}`} className="font-display text-lg leading-tight hover:text-rose-deep">
+          <Link href={`/products/${product.slug}`} className="min-w-0 font-display text-lg leading-tight wrap-anywhere hover:text-rose-deep">
             {product.name}
           </Link>
-          <span className="text-sm font-semibold">{formatMoney(variant.priceCents)}</span>
+          <span className="shrink-0 text-sm font-semibold">{formatMoney(variant.priceCents)}</span>
         </div>
         <p className="mt-1 text-sm text-muted">{product.tagline}</p>
         {product.rating !== null && (
